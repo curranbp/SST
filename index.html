@@ -37,8 +37,8 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 .info{background:var(--pale);border-radius:10px;padding:18px 20px}
 .info ul{margin:.4em 0 0;padding-left:1.1em}.info li{margin:.25em 0}
 .hint{color:var(--mut);font-size:14px}
-.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 22px;margin:14px 0 18px}
-.ctrl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.ctrls{align-items:end;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 22px;margin:14px 0 18px}
+.ctrl label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:14px;font-weight:600}
 .ctrl output{font-variant-numeric:tabular-nums;color:var(--cob);white-space:nowrap}
 input[type=range]{width:100%;height:44px;accent-color:#1240e0;margin:0}
 .scopes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
@@ -46,7 +46,16 @@ input[type=range]{width:100%;height:44px;accent-color:#1240e0;margin:0}
 .scope h3{font-size:15px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:2px}
 .leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
-.fig{position:relative;min-height:150px;margin-top:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:170px;margin-top:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.rng{display:flex;gap:10px;align-items:center}.rng input[type=range]{flex:1}
+.num{width:88px;font:16px Inter,sans-serif;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.score{font-weight:600;color:var(--cob);margin:.4em 0 0}
+.ctrl label.chk{flex-wrap:nowrap;justify-content:flex-start}.chk{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;min-height:44px}.chk input{width:20px;height:20px;accent-color:#1240e0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}.cards h3{font-size:17px}
+.bars .row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars .trk{background:var(--pale);border-radius:4px;height:22px;overflow:hidden}.bars .fill{height:100%;border-radius:4px}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .readout{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .kpi{background:var(--pale);border-radius:8px;padding:10px 14px}
 .kpi b{display:block;font:600 clamp(20px,3vw,26px) "Space Grotesk",sans-serif;white-space:nowrap;color:var(--cob)}
@@ -74,6 +83,10 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
 .flow.rev{animation-direction:reverse}.flow.stop{animation:none}
 @keyframes fl{to{stroke-dashoffset:-28}}
 @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+@media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}}
+@media(max-width:600px){.bars .row{grid-template-columns:minmax(0,1fr) auto}.bars .row>span:first-child{grid-column:1/-1}}
+#dotT .row{grid-template-columns:minmax(0,13em) minmax(0,1fr) 8.5em}
+@media(max-width:600px){#dotT .row{grid-template-columns:minmax(0,1fr) 7.5em}}
 @media(max-width:860px){.chainwrap,.grid2,.pc{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
 </style>
@@ -86,8 +99,15 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
 <nav class="tabs" role="tablist">
 <button role="tab" id="t-ac-ac" aria-controls="ac-ac" aria-selected="true">AC → AC (direct)</button>
 <button role="tab" id="t-ac-dc-ac" aria-controls="ac-dc-ac" aria-selected="false">AC → DC → AC (three-stage)</button>
+<button role="tab" id="t-dcsst" aria-controls="dcsst" aria-selected="false">SST with DC output</button>
+<button role="tab" id="t-pcs" aria-controls="pcs" aria-selected="false">DC SST vs battery PCS</button>
+<button role="tab" id="t-econ" aria-controls="econ" aria-selected="false">Economics</button>
+<button role="tab" id="t-core" aria-controls="core" aria-selected="false">Why the core shrinks</button>
 <button role="tab" id="t-dab" aria-controls="dab" aria-selected="false">Dual active bridge</button>
 <button role="tab" id="t-devices" aria-controls="devices" aria-selected="false">Devices &amp; cell stacking</button>
+<button role="tab" id="t-grid" aria-controls="grid" aria-selected="false">Grid integration &amp; protection</button>
+<button role="tab" id="t-real" aria-controls="real" aria-selected="false">Losses &amp; practicalities</button>
+<button role="tab" id="t-tam" aria-controls="tam" aria-selected="false">TAM</button>
 </nav></div></header>
 
 <!-- ===================== TAB 1 ===================== -->
@@ -108,13 +128,14 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
 <div class="ctrl"><label for="a-m">Output duty (regulation) <output id="a-m-o"></output></label><input type="range" id="a-m" min="0.5" max="1" step="0.01" value="1"></div>
 </div>
 <div class="readout" id="roA"></div>
-<div class="bar" style="margin-bottom:12px"><button class="btn" data-play>Pause sweep</button><span class="hint">Carrier is drawn with fewer cycles than real so you can see it.</span></div>
+<div class="bar" style="margin-bottom:12px"><button class="btn" data-play>Pause sweep</button><button class="btn ghost" data-reset>Reset</button><span class="hint">Carrier is drawn with fewer cycles than real so you can see it.</span></div>
 <div class="scopes" id="scA"></div>
 </div></div>
 
 <div class="band"><div class="wrap">
 <h2>Inside the power stage</h2>
 <p>Each switch here is <b>bidirectional</b>: two SiC MOSFETs back-to-back (common source), because the voltage across it reverses every half line cycle. Highlighted switches are conducting at the cursor.</p>
+<p class="hint">Drawn as a single cell for clarity. No switch available today blocks the 10 kV peak of a 7.2 kV phase with margin. A real AC → AC SST stacks many cells in series on the MV side, each with its own HF transformer, and parallels their outputs (see <b>Devices &amp; cell stacking</b>).</p>
 <div class="scroll"><div class="sch" id="schA"></div></div>
 <p class="hint" id="schAtxt"></p>
 </div></div>
@@ -147,23 +168,23 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
 
 <div class="band pale"><div class="wrap">
 <h2>Watch the waveforms</h2>
-<p>Example: each phase is built from series cells, each with a 1 kV DC link and a DAB rated around 100 kW (L = 60 µH). The LV side is an 800 V DC bus feeding a 240 V inverter.</p>
+<p>Example: a 12.47 kV system (7.2 kV phase-to-neutral). Each phase is a stack of 11 cells plus 1 spare, built with 1.7 kV SiC. Each cell has a ~1 kV, 2 mF DC link and a DAB rated 60 kW (L = 60 µH). As in a real SST, the controller sets the DAB phase shift φ to carry the load. You choose load and direction, not φ. The LV side is an 800 V DC bus feeding a 240 V inverter.</p>
 <div class="ctrls">
 <div class="ctrl"><label for="b-th">Input current angle (Q support) <output id="b-th-o"></output></label><input type="range" id="b-th" min="-30" max="30" step="1" value="0"></div>
 <div class="ctrl"><label for="b-ld">Load <output id="b-ld-o"></output></label><input type="range" id="b-ld" min="0.1" max="1" step="0.05" value="0.8"></div>
-<div class="ctrl"><label for="b-ph">DAB phase shift φ <output id="b-ph-o"></output></label><input type="range" id="b-ph" min="-90" max="90" step="1" value="30"></div>
+<div class="ctrl"><label id="b-dir-l">Power flow direction</label><div class="bar" id="b-dir" role="radiogroup" aria-labelledby="b-dir-l" style="margin-top:6px"><button class="btn" role="radio" data-dir="1">MV → LV</button><button class="btn ghost" role="radio" data-dir="-1">LV → MV</button></div></div>
 <div class="ctrl"><label for="b-fs">DAB switching frequency <output id="b-fs-o"></output></label><input type="range" id="b-fs" min="10" max="100" step="5" value="20"></div>
 <div class="ctrl"><label for="b-d">Voltage ratio d = V₂′/V₁ <output id="b-d-o"></output></label><input type="range" id="b-d" min="0.8" max="1.2" step="0.01" value="1"></div>
 <div class="ctrl"><label for="b-fo">Inverter output frequency <output id="b-fo-o"></output></label><input type="range" id="b-fo" min="40" max="70" step="1" value="60"></div>
 </div>
-<div class="readout" id="roB"></div>
-<div class="bar" style="margin-bottom:12px"><button class="btn" data-play>Pause sweep</button><span class="hint">Line-frequency scopes show two 60 Hz cycles; the DAB scopes zoom into one switching period.</span></div>
+<div class="readout" id="roB"></div><p class="hint" id="roB-w" style="color:var(--or);font-weight:600"></p>
+<div class="bar" style="margin-bottom:12px"><button class="btn" data-play>Pause sweep</button><button class="btn ghost" data-reset>Reset</button><span class="hint">Line-frequency scopes show two 60 Hz cycles; the DAB scopes zoom into one switching period.</span></div>
 <div class="scopes" id="scB"></div>
 </div></div>
 
 <div class="band"><div class="wrap">
 <h2>Inside the dual active bridge</h2>
-<p>Two full bridges and a transformer with series inductance L. Each bridge makes a 50 % square wave; the <b>phase shift</b> between them sets how much power flows, and its sign sets the direction. Highlighted switches are on at the DAB cursor.</p>
+<p>One cell’s DAB: two full bridges and a transformer with series inductance L. Each bridge makes a 50 % square wave; the <b>phase shift</b> between them sets how much power flows, and its sign sets the direction. Highlighted switches are on at the DAB cursor.</p>
 <div class="scroll"><div class="sch" id="schB"></div></div>
 <p class="hint" id="schBtxt"></p>
 </div></div>
@@ -173,20 +194,269 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
 <div class="pc">
 <div><h3>Strengths</h3><ul>
 <li>Full control: unity or adjustable input power factor, regulated output voltage, any output frequency.</li>
-<li>DC links ride through short sags and block harmonics and flicker in both directions.</li>
+<li>Rides through moderate MV sags: the rectifier draws more current, within its rating, to hold the DC links up. The DC-link capacitors themselves store only milliseconds of energy (see the hold-up readout), so deep or long sags need storage on the DC bus.</li>
+<li>The DC links block harmonics and flicker in both directions.</li>
 <li>LVDC (and MVDC) ports for solar, storage, EV fast charging and DC microgrids.</li>
 <li>Can limit fault current and balance unbalanced loads; bidirectional power flow.</li></ul></div>
 <div><h3>Limits</h3><ul>
 <li>Three conversions in series: full-load efficiency is typically a little below a good line-frequency transformer.</li>
 <li>More parts, DC-link capacitors, cooling and control — higher cost and more failure points.</li>
 <li>MV insulation of the HF transformer (partial discharge, high dv/dt) is a hard design problem.</li>
-<li>Limited overload and fault-current capability compared with iron and copper.</li></ul></div>
+<li>Limited overload capability, and fault current only ~1.5–2× rated, versus ~17× from a 5.75 % impedance transformer. Downstream protection must be designed around this (see <b>Grid integration</b>).</li></ul></div>
 </div></div></div>
 
 <div class="band"><div class="wrap"><h2>Check yourself</h2><div id="qB"></div></div></div>
 </section>
 
 
+
+
+
+<!-- ===================== TAB DC-SST ===================== -->
+<section id="dcsst" role="tabpanel" aria-labelledby="t-dcsst" hidden>
+<div class="band"><div class="wrap">
+<h2>SST with DC output: medium-voltage AC straight to a DC bus</h2>
+<p>Take the three-stage SST and remove the last stage. With no output inverter, the paralleled LV sides of the DAB cells <i>are</i> the output: a regulated DC bus. That bus can feed data-centre racks, EV fast chargers, electrolysers or a battery directly. Many of the SST products now coming to market take this form, aimed first at AI data centres. Those are beginning to move to 800 V DC distribution: NVIDIA, Google and Microsoft published an LVDC SST specification through the Open Compute Project in 2026 [D1].</p>
+<div class="chainwrap"><div class="chain" id="chainC"><svg></svg></div><div class="info" id="infoC"></div></div>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Ways to build it</h2>
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+<div><h3>Cascaded rectifier + ISOP DC-DC</h3><p>The most common approach. Each phase is a stack of H-bridge rectifier cells, each feeding its own DAB or resonant DC transformer, with all outputs paralleled on the LV bus. Examples: a 13.2 kV to 750 V DC design built from 18 modules (NC State FREEDM) [D3], and a simulated 10 kV to 800 V data-centre system using H-bridge cells and DABs [D4].</p></div>
+<div><h3>Single-stage isolated front end</h3><p>Each cell combines rectification and isolation in a single conversion stage, which saves a stage and its losses. ETH Zurich analysed a 25 kW, 6.6 kV to 400 V system built this way and verified it with a 5 kW prototype cell at 97.5 % peak efficiency [D5]. Because the cell passes its 120 Hz power pulsation through, the ripple must be buffered on the LV side or cancelled across the three phases.</p></div>
+<div><h3>MVDC link + DC transformer</h3><p>A modular multilevel converter builds an MV DC bus, and DC transformers (DAB or resonant) step it down. This suits sites that want an MVDC port as well, such as large solar or storage.</p></div>
+<div><h3>High-voltage SiC, few cells</h3><p>10 kV-class SiC lets a three-phase rectifier and a DC-DC stage use far fewer cells. ETH’s 10 kV SiC DC-DC stage reached 99.0 % at full load [D6]. The trade-off is extreme switching speed and harder insulation design.</p></div>
+</div></div></div>
+
+<div class="band"><div class="wrap">
+<h2>Why it saves conversion steps</h2>
+<p>Compare four ways of getting from the MV grid to the same point: the rack’s low-voltage DC bus (about 50 V). Legacy AC uses a 60 Hz transformer, a double-conversion UPS, then each server’s AC-DC power supply. The same chain without a UPS (or with the UPS bypassed in eco mode) shows how much of the legacy loss is the UPS. A hybrid “power rack” keeps the 60 Hz transformer but rectifies once to 800 V DC [D1], then converts 800 V to rack voltage. A DC-output SST makes the 800 V in one box, followed by the same 800 V-to-rack converter.</p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls">
+<div class="ctrl"><label for="c-t">60 Hz transformer η <output id="c-t-o"></output></label><input type="range" id="c-t" min="98" max="99.6" step="0.1" value="99"></div>
+<div class="ctrl"><label for="c-u">Double-conversion UPS η <output id="c-u-o"></output></label><input type="range" id="c-u" min="93" max="98.5" step="0.1" value="96"></div>
+<div class="ctrl"><label for="c-p">Server AC-DC supply η <output id="c-p-o"></output></label><input type="range" id="c-p" min="94" max="98.5" step="0.1" value="97"></div>
+<div class="ctrl"><label for="c-r">800 V rectifier η (hybrid) <output id="c-r-o"></output></label><input type="range" id="c-r" min="95" max="99" step="0.1" value="97.5"></div>
+<div class="ctrl"><label for="c-s">DC-output SST η <output id="c-s-o"></output></label><input type="range" id="c-s" min="95" max="99" step="0.1" value="97.5"></div>
+<div class="ctrl"><label for="c-k">800 V → rack DC-DC η <output id="c-k-o"></output></label><input type="range" id="c-k" min="95" max="99.5" step="0.1" value="98"></div>
+</div>
+<div class="bars" id="effC"></div>
+<p style="margin-top:14px">Turn these efficiencies into money, and compare AC-output and DC-output alternatives against a baseline you choose, in the <b>Economics</b> tab.</p>
+<p class="hint">Illustrative defaults: enter your vendors’ figures. Peak efficiencies flatter real operation, and part-load efficiency, auxiliaries and cooling are not included. The SST default is in line with published prototype peaks: 97.5 % for a cell [D5] and 97.6 % for a complete 13.8 kV system [D10]. Conversions below the rack bus (to the chip voltages) are common to all four and left out. The no-UPS chain has no stored energy for ride-through unless storage is added elsewhere.</p>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Paralleling modules on one DC bus: droop sharing</h2>
+<p>An SST is built from many modules whose outputs share one DC bus. If every module tried to hold exactly 800 V, the one whose set-point was a few volts high would take all the load. <b>Droop</b> makes each module’s voltage sag slightly as its current rises, V = V<sub>set</sub> − r·I, so the modules share current without fast communication. Steeper droop shares better, but lets the bus voltage move more.</p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls">
+<div class="ctrl"><label for="c-l">Total load (two modules, 1 pu each) <output id="c-l-o"></output></label><input type="range" id="c-l" min="0.2" max="2" step="0.05" value="1.6"></div>
+<div class="ctrl"><label for="c-d">Droop at 1 pu current <output id="c-d-o"></output></label><input type="range" id="c-d" min="0.25" max="5" step="0.25" value="1"></div>
+<div class="ctrl"><label for="c-m">Set-point mismatch between modules <output id="c-m-o"></output></label><input type="range" id="c-m" min="0" max="8" step="0.5" value="2"></div>
+</div>
+<div class="bars" id="drC"></div>
+<p id="drCm" style="font-weight:600"></p>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Three phases make the DC bus smooth</h2>
+<p>At unity power factor, a single-phase cell’s input power pulses at 120 Hz, between zero and twice its average. Either the cell’s own DC-link capacitor absorbs that pulsation (see the AC → DC → AC tab), or the cell’s DC-DC stage passes it through to the LV side. On the shared LV bus the three phases’ pulsations are 120° apart and add up to a constant. So any ripple passed through cancels there, and some designs use this to shrink the cell capacitors.</p>
+<div class="scopes" id="scC"></div>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>DC-specific design issues</h2>
+<div class="cards">
+<div><h3>DC faults have no zero crossing</h3><p>AC breakers interrupt at a current zero, and DC never has one. A DC bus also has capacitors that dump energy into a fault in microseconds. Typical answers are solid-state or hybrid DC breakers, fast fuses, and SST current limiting that holds the fault long enough for the right branch to clear, then restarts gently [D7]. Fault currents are low, so voltage-based detection helps [D8].</p></div>
+<div><h3>Grounding</h3><p>Data-centre DC distribution is discussed as both 800 V and ±400 V [D11]. A ±400 V bus has a grounded midpoint, which keeps each conductor at 400 V to earth. Alternatively it floats, with insulation monitoring that alarms on a first ground fault. The SST’s cell transformers provide the isolation that makes either choice possible.</p></div>
+<div><h3>Fast load steps</h3><p>AI workloads can change power quickly as many GPUs move between compute and communication phases together. The bus voltage loop, the output capacitance and any storage on the bus must ride through those steps without tripping [D4].</p></div>
+<div><h3>Storage on the bus</h3><p>A battery can sit on the DC bus directly or through a DC-DC converter. With storage, an SST can take over the role of the UPS as well as the transformer [D9]. The next tab compares this with a conventional battery PCS.</p></div>
+<div><h3>Voltage regulation</h3><p>In a DAB-based design each cell regulates the bus through φ. With a resonant DCX the bus follows the MV cell links, so the rectifier must regulate. Either way, the bus can be held within a few per cent through MV sags the rectifier can ride through.</p></div>
+<div><h3>Standards are still forming</h3><p>The OCP LVDC SST specification (v0.3, July 2026) [D1] and the 800 VDC white paper set early targets. Listing, protection and installation rules for 800 V DC distribution are still being worked out.</p></div>
+</div></div></div>
+
+<div class="band"><div class="wrap"><h2>Check yourself</h2><div id="qC"></div></div></div>
+<div class="band pale"><div class="wrap"><h2>References for this tab</h2><ol id="refC" style="padding-left:1.4em;max-width:90ch"></ol></div></div>
+</section>
+
+<!-- ===================== TAB PCS ===================== -->
+<section id="pcs" role="tabpanel" aria-labelledby="t-pcs" hidden>
+<div class="band"><div class="wrap">
+<h2>DC-output SST vs. a battery power conversion system (PCS)</h2>
+<p>Both connect a DC bus to the MV grid in both directions, and both are built from power electronics. The key difference is <b>where the isolation and the voltage step happen</b>. A conventional battery PCS is a non-isolated inverter feeding a 60 Hz step-up transformer, so the iron does the isolating. A DC-output SST does both jobs inside its high-frequency cells.</p>
+<p>Both diagrams are drawn from the AC grid (left) to the DC side (right). The animation shows the direction of power flow.</p>
+<div class="bar" role="radiogroup" aria-label="Power direction" id="dirP" style="margin:10px 0"><button class="btn" role="radio" data-pd="1">Charging (AC grid → DC)</button><button class="btn ghost" role="radio" data-pd="-1">Discharging (DC → AC grid)</button></div>
+<h3 style="margin-top:14px">Conventional battery PCS</h3>
+<div class="chainwrap"><div class="chain" id="chainP1"><svg></svg></div><div class="info" id="infoP1"></div></div>
+<h3 style="margin-top:22px">DC-output SST with battery</h3>
+<div class="chainwrap"><div class="chain" id="chainP2"><svg></svg></div><div class="info" id="infoP2"></div></div>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Side by side</h2>
+<div style="margin-top:12px"><table class="stack"><thead><tr><th>Aspect</th><th>Battery PCS + 60 Hz transformer</th><th>DC-output SST</th></tr></thead><tbody id="cmpP"></tbody></table></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>The battery-voltage window</h2>
+<p>A non-isolated inverter can only make an AC voltage whose peak is below its DC voltage: with space-vector modulation, V<sub>DC</sub> ≥ √2·V<sub>LL</sub>, plus margin for grid tolerance and filter drop. A battery’s voltage, though, swings with state of charge, and sags further under discharge current. Below that minimum the PCS cannot synthesise the full grid voltage. Lowering power does not fix this, because the limit is voltage, not current. So the usable part of the battery’s window shrinks, unless the design uses a lower AC voltage (and transformer LV winding) or adds a DC-DC stage. An SST’s DAB decouples the two: it moves power at any battery voltage within its design range, at the cost of a wider voltage ratio d (see the DAB tab for what that does to soft switching).</p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls">
+<div class="ctrl"><label for="p-v">PCS AC voltage (line-to-line) <output id="p-v-o"></output></label><input type="range" id="p-v" min="380" max="800" step="5" value="690"></div>
+<div class="ctrl"><label for="p-m">Margin: grid tolerance + filter drop <output id="p-m-o"></output></label><input type="range" id="p-m" min="0" max="20" step="1" value="13"></div>
+<div class="ctrl"><label for="p-lo">Battery voltage at empty <output id="p-lo-o"></output></label><input type="range" id="p-lo" min="700" max="1400" step="5" value="1055"></div>
+<div class="ctrl"><label for="p-hi">Battery voltage at full <output id="p-hi-o"></output></label><input type="range" id="p-hi" min="900" max="1500" step="5" value="1490"></div>
+</div>
+<div id="winP" style="margin-top:8px"></div>
+<p id="winPm" style="font-weight:600"></p>
+<p class="hint">Example defaults: a 1500 V-class battery system rated 1055.7–1490.4 V [P4] behind a 690 V PCS. For scale, one 1500 V string PCS lists 565–1500 V DC across 400–690 V AC [P3]. This sketch ignores reactive-power operation, which raises the minimum DC voltage further.</p>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Round-trip conversion efficiency</h2>
+<p>Energy passes through the conversion chain twice per cycle: charging and discharging. Battery losses are the same in both cases and left out here.</p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls">
+<div class="ctrl"><label for="p-e">PCS efficiency <output id="p-e-o"></output></label><input type="range" id="p-e" min="96" max="99.2" step="0.05" value="98.5"></div>
+<div class="ctrl"><label for="p-t">MV transformer efficiency <output id="p-t-o"></output></label><input type="range" id="p-t" min="98.5" max="99.7" step="0.05" value="99.2"></div>
+<div class="ctrl"><label for="p-s">DC-output SST efficiency <output id="p-s-o"></output></label><input type="range" id="p-s" min="95" max="99" step="0.1" value="97.5"></div>
+<div class="ctrl"><label for="p-d">Battery DC-DC efficiency (if used) <output id="p-d-o"></output></label><input type="range" id="p-d" min="97" max="99.5" step="0.1" value="98.8"></div>
+<div class="ctrl"><label class="chk" for="p-x"><input type="checkbox" id="p-x"> Battery connects to the SST bus through its own DC-DC</label></div>
+</div>
+<div class="bars" id="rtP"></div>
+<p class="hint">PCS default from published peak ratings: ABB Proteus PCS-E lists 98.57 % certified maximum [P1], Delta PCS1500 98.5 % peak [P2]. The transformer and SST defaults are illustrative. Weighted and part-load efficiencies are lower than peak for both, and auxiliaries and cooling are not included.</p>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Which fits where</h2>
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+<div><h3>Utility-scale storage on an AC grid</h3><p>Today the PCS plus transformer usually wins: mature, bankable, cheap per kW, efficient at the peak, with the transformer’s impulse and fault performance built in. Units reach several MVA each [P1].</p></div>
+<div><h3>DC loads with storage</h3><p>Data centres, EV charging hubs and electrolysers already need DC. A DC-output SST with a battery on its bus skips the inverter-then-rectifier round trip and can replace the UPS as well as the transformer [D9].</p></div>
+<div><h3>Tight space, or transformer lead times</h3><p>The SST is smaller and lighter, and avoids long lead times on large transformers. Against that it has more parts to maintain and a shorter field record.</p></div>
+<div><h3>Wide battery-voltage windows</h3><p>When the battery’s voltage dips below what the PCS needs, the SST’s isolated DC-DC stage (or an added DC-DC on a PCS) keeps the whole state-of-charge range usable.</p></div>
+</div></div></div>
+
+<div class="band pale"><div class="wrap"><h2>Check yourself</h2><div id="qP"></div></div></div>
+<div class="band"><div class="wrap"><h2>References for this tab</h2><ol id="refP" style="padding-left:1.4em;max-width:90ch"></ol></div></div>
+</section>
+
+
+<!-- ===================== TAB ECON ===================== -->
+<section id="econ" role="tabpanel" aria-labelledby="t-econ" hidden>
+<div class="band"><div class="wrap">
+<h2>Economics: what do the conversion losses cost?</h2>
+<p>Choose whether your loads need <b>LV AC</b> (for example a 480 V building or industrial supply) or <b>DC</b> (for example an 800 V data-centre bus feeding racks). Pick the alternative you would build anyway as the baseline. The table then shows each alternative’s annual cost of losses, its saving against the baseline and, if you enter installed costs, its payback and net present value.</p>
+<div class="bar" role="radiogroup" aria-label="Output type" id="scnZ" style="margin:12px 0"><span class="hint" style="margin-right:4px">Loads need:</span><button class="btn" role="radio" data-scn="ac">LV AC output</button><button class="btn ghost" role="radio" data-scn="dc">DC output</button></div>
+<p class="hint" id="scnZt"></p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<h3 style="margin-top:14px">Site and money</h3>
+<div class="ctrls">
+<div class="ctrl"><label for="z-P">Load delivered (MW) <output id="z-P-o"></output></label><input type="range" id="z-P" min="0.1" max="1000" step="0.1" value="10"></div>
+<div class="ctrl"><label for="z-LF">Average load factor <output id="z-LF-o"></output></label><input type="range" id="z-LF" min="10" max="100" step="1" value="80"></div>
+<div class="ctrl"><label for="z-pr">Electricity cost ($/kWh) <output id="z-pr-o"></output></label><input type="range" id="z-pr" min="0.02" max="0.40" step="0.005" value="0.08"></div>
+<div class="ctrl"><label for="z-q">Cooling factor on losses <output id="z-q-o"></output></label><input type="range" id="z-q" min="1" max="1.6" step="0.05" value="1"></div>
+<div class="ctrl"><label for="z-yr">Analysis period (years) <output id="z-yr-o"></output></label><input type="range" id="z-yr" min="1" max="30" step="1" value="15"></div>
+<div class="ctrl"><label for="z-dr">Discount rate <output id="z-dr-o"></output></label><input type="range" id="z-dr" min="0" max="15" step="0.5" value="7"></div>
+<div class="ctrl"><label for="z-es">Electricity price escalation per year <output id="z-es-o"></output></label><input type="range" id="z-es" min="0" max="8" step="0.5" value="2"></div>
+</div>
+<h3 style="margin-top:8px">Stage efficiencies</h3>
+<div class="ctrls">
+<div class="ctrl" data-for="ac dc"><label for="z-t">60 Hz transformer <output id="z-t-o"></output></label><input type="range" id="z-t" min="97.5" max="99.7" step="0.05" value="99"></div>
+<div class="ctrl" data-for="ac dc"><label for="z-u">Double-conversion UPS <output id="z-u-o"></output></label><input type="range" id="z-u" min="92" max="99" step="0.1" value="96"></div>
+<div class="ctrl" data-for="ac"><label for="z-a">AC-output SST (three-stage) <output id="z-a-o"></output></label><input type="range" id="z-a" min="93" max="99" step="0.1" value="96.5"></div>
+<div class="ctrl" data-for="ac"><label for="z-m">AC → AC SST (direct) <output id="z-m-o"></output></label><input type="range" id="z-m" min="94" max="99.5" step="0.1" value="97.5"></div>
+<div class="ctrl" data-for="dc"><label for="z-p">Server AC-DC supply <output id="z-p-o"></output></label><input type="range" id="z-p" min="93" max="98.5" step="0.1" value="97"></div>
+<div class="ctrl" data-for="dc"><label for="z-r">800 V rectifier (hybrid) <output id="z-r-o"></output></label><input type="range" id="z-r" min="95" max="99" step="0.1" value="97.5"></div>
+<div class="ctrl" data-for="dc"><label for="z-s">DC-output SST <output id="z-s-o"></output></label><input type="range" id="z-s" min="95" max="99" step="0.1" value="97.5"></div>
+<div class="ctrl" data-for="dc"><label for="z-k">800 V → rack DC-DC <output id="z-k-o"></output></label><input type="range" id="z-k" min="95" max="99.5" step="0.1" value="98"></div>
+</div>
+<p class="hint">Default efficiencies are illustrative peak values, not vendor data. Replace them with figures from your suppliers, ideally load-weighted rather than peak. SST prototypes have reported about 97.5–97.6 % peak for a complete chain (see the Losses &amp; practicalities tab).</p>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2 id="hZ">Alternatives</h2>
+<div class="bar" role="radiogroup" aria-label="Baseline" id="baseZ" style="margin:8px 0 14px"></div>
+<div class="readout" id="roZ"></div>
+<div class="bars" id="barZ" style="margin:10px 0 16px"></div>
+<div class="scroll"><table class="stack" id="tabZ" style="min-width:0"><thead><tr><th>Alternative</th><th>Chain efficiency</th><th>Losses (MWh/yr)</th><th>Cost of losses, year 1</th><th>Saving vs. baseline, year 1</th><th>PV of savings</th><th>Installed cost ($/kW)</th><th>Extra capital vs. baseline</th><th>Net present value</th><th>Simple payback</th></tr></thead><tbody id="finZ"></tbody></table></div>
+<p class="hint">Annual energy = load × load factor × 8760 h. Losses = delivered energy × (1/η − 1) × cooling factor. Savings grow each year with price escalation and are discounted at the discount rate (end-of-year convention). Net present value = PV of savings − extra capital. Installed costs are left blank because they vary widely by project: enter your quotes in $/kW of load. Energy charges only: demand charges, maintenance, replacement, space and tax effects are not included.</p>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Reading the result</h2>
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+<div><h3>Efficiency is only one term</h3><p>A point of efficiency on a 10 MW load at $0.08/kWh and 80 % load is worth roughly $56,000 a year. Capital cost, footprint, lead time and reliability often decide the case.</p></div>
+<div><h3>Compare like with like</h3><p>Every alternative here delivers the same energy to the same point: the LV AC bus, or the rack DC bus. A chain with no UPS also has no ride-through unless storage is added somewhere else, so it is not a like-for-like replacement where ride-through is required.</p></div>
+<div><h3>Peak vs. real efficiency</h3><p>Converters spend most of their life at part load. An SST’s fixed losses make its light-load efficiency drop faster than a transformer’s (see the Losses &amp; practicalities tab), so use load-weighted figures where you can.</p></div>
+<div><h3>What is not modelled</h3><p>Demand charges, avoided equipment (switchgear, UPS rooms, copper), space value, faster connection, carbon prices, and the cost of failures and maintenance. Any of these can outweigh the energy savings.</p></div>
+</div></div></div>
+</section>
+
+<!-- ===================== TAB CORE ===================== -->
+<section id="core" role="tabpanel" aria-labelledby="t-core" hidden>
+<div class="band"><div class="wrap">
+<h2>Why the transformer core gets smaller</h2>
+<p>A transformer core exists to carry alternating magnetic flux, and the windings exist to carry current. Each needs a certain area. Raising the frequency cuts the flux the core must carry in each cycle, and so the core’s cross-section. The windings needed for a given power then fit in a smaller window. Four steps explain why, and the calculator below applies them.</p>
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">
+<div><h3>1 · Flux per cycle falls with frequency</h3><p>Faraday’s law: v = N·dΦ/dt. During each half cycle of a square wave of amplitude V, the flux swings from −Φ<sub>pk</sub> to +Φ<sub>pk</sub>. So 2Φ<sub>pk</sub> = V·(T/2)/N, giving <b>Φ<sub>pk</sub> = V / (4·f·N)</b>. Double the frequency and the volt-seconds per half cycle halve, so the peak flux halves too.</p></div>
+<div><h3>2 · Core area follows the flux</h3><p>Flux is flux density times area: Φ = B·A<sub>c</sub>. The material limits B (saturation, then heat), so <b>A<sub>c</sub> = V / (4·f·N·B)</b>. This is the square-wave form; a sine gives 4.44 in place of 4. At fixed N and B, area falls as 1/f.</p></div>
+<div><h3>3 · The window needs copper for the current</h3><p>Both windings must fit in the window area W<sub>a</sub>. The primary and secondary each carry N·I ampere-turns at current density J, and only a fraction K<sub>w</sub> of the window is copper (the rest is insulation and gaps). So <b>W<sub>a</sub> = 2·N·I / (K<sub>w</sub>·J)</b>.</p></div>
+<div><h3>4 · Multiply: the turns cancel</h3><p>The <b>area product</b> A<sub>p</sub> = W<sub>a</sub>·A<sub>c</sub> = <b>2·S / (4·f·B·K<sub>w</sub>·J)</b>, where S = V·I. It no longer depends on N, so it sizes the core for a given power. For similar shapes, A<sub>p</sub> ∝ (length)⁴ and volume ∝ (length)³, so <b>volume ∝ A<sub>p</sub><sup>3/4</sup> ∝ (f·B)<sup>−3/4</sup></b>.</p></div>
+</div>
+</div></div>
+
+<div class="band pale"><div class="wrap grid2">
+<div><h2>Quick look: core area vs. frequency</h2>
+<p>For a sine-wave winding voltage, <b>V<sub>rms</sub> = 4.44 · f · N · A · B<sub>max</sub></b>. An SST transformer is driven by a square wave of amplitude V, and then <b>V = 4 · f · N · A · B<sub>max</sub></b>. Either way, for the same voltage, turns and flux density, the core cross-section A falls in proportion to 1/f.</p>
+<p>The sizing calculator below works this through for a complete transformer.</p>
+<p>In practice the shrink is smaller than the ideal: B<sub>max</sub> must be lowered at high frequency to keep core loss down, and MV insulation clearances do not shrink at all.</p>
+<div class="ctrl" style="margin-top:14px"><label for="f-f">Operating frequency <output id="f-f-o"></output></label><input type="range" data-nonum id="f-f" min="0" max="1" step="0.001" value="0.6"></div>
+<div class="readout" id="roF"></div></div>
+<div class="fig" id="figF" style="min-height:300px"><svg></svg></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Size it: 60 Hz baseline vs. your design</h2>
+<p>The baseline is a 60 Hz design in grain-oriented silicon steel: sine wave, B = 1.6 T, J = 3 A/mm², window fill K<sub>w</sub> = 0.4. Adjust the high-frequency design and compare. Cores are drawn to the same scale.</p>
+<div class="bar" role="radiogroup" aria-label="Core material" id="matK" style="margin:10px 0"></div>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls">
+<div class="ctrl"><label for="k-s">Transformer rating S <output id="k-s-o"></output></label><input type="range" id="k-s" min="10" max="500" step="5" value="60"></div>
+<div class="ctrl"><label for="k-f">Frequency <output id="k-f-o"></output></label><input type="range" data-nonum id="k-f" min="0" max="1" step="0.001" value="0.722"></div>
+<div class="ctrl"><label for="k-p">Allowed core-loss density <output id="k-p-o"></output></label><input type="range" id="k-p" min="5" max="300" step="5" value="50"></div>
+<div class="ctrl"><label for="k-j">Current density J <output id="k-j-o"></output></label><input type="range" id="k-j" min="1" max="8" step="0.5" value="3"></div>
+<div class="ctrl"><label for="k-w"><span>Window fill K<sub>w</sub></span> <output id="k-w-o"></output></label><input type="range" id="k-w" min="0.1" max="0.5" step="0.01" value="0.25"></div>
+</div>
+<div class="readout" id="roK"></div>
+<div class="grid2">
+<div class="scope"><h3>Cores to scale (cross-section, same scale)</h3><div class="leg"><span><i style="background:var(--cob);opacity:.45"></i>core</span><span><i style="background:var(--or)"></i>windings</span></div><div class="fig" id="drK" style="min-height:300px"><svg></svg></div></div>
+<div class="scope"><h3>Area product vs. frequency (relative to the 60 Hz baseline)</h3><div class="leg" id="lgK"></div><div class="fig" id="cvK" style="min-height:300px"><svg></svg></div><p class="hint">Log–log. B is set by whichever limit bites first: the material’s practical peak flux, or the core-loss density you allow. Lines are dashed where the loss model is extrapolated beyond the data point it is fitted to.</p></div>
+</div>
+<p class="hint" style="margin-top:12px">Model: Steinmetz core loss P<sub>v</sub> = P<sub>ref</sub>·(f/f<sub>ref</sub>)<sup>α</sup>·(B/B<sub>ref</sub>)<sup>β</sup>, fitted to one published data point per material (table below). The α and β exponents are typical values, not datasheet fits. Proportional core shapes are assumed. Treat results as scaling trends, not a finished design.</p>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Why it does not shrink as fast as 1/f</h2>
+<div class="cards">
+<div><h3>Core loss forces B down</h3><p>Loss per unit volume rises roughly as f<sup>α</sup>·B<sup>β</sup>, with α ≈ 1.3–1.6 and β ≈ 2–2.7. To keep the core cool, B must fall as f rises: B ∝ f<sup>−α/β</sup>. Then A<sub>p</sub> ∝ 1/(f·B) ∝ f<sup>(α/β − 1)</sup>, still shrinking but more slowly than 1/f. Watch the readout switch from “saturation-limited” to “loss-limited”.</p></div>
+<div><h3>Material changes with frequency</h3><p>Silicon steel saturates near 2 T, but its eddy-current loss rules it out above a few hundred hertz. Nanocrystalline ribbon (B<sub>sat</sub> ≈ 1.2 T) covers roughly 1–100 kHz. Ferrite (B<sub>sat</sub> ≈ 0.4 T when hot) has the lowest loss at tens to hundreds of kHz. Each step up in frequency costs some flux density.</p></div>
+<div><h3>Skin effect thins the copper</h3><p>Current crowds into a skin of depth δ = √(ρ / (π·f·μ₀)): about 8.5 mm in copper at 60 Hz, but under 0.5 mm at 20 kHz. Litz wire or thin foil is needed, which adds insulation and lowers the window fill K<sub>w</sub>. Proximity effect between layers adds further loss.</p></div>
+<div><h3>Insulation does not scale</h3><p>The MV-to-LV barrier must still withstand the full phase voltage and the impulse test. Those distances are set by kilovolts, not by frequency. In a small, high-frequency core they take up a much larger share of the window, so K<sub>w</sub> falls. This is why MV medium-frequency transformers are larger than A<sub>p</sub> alone suggests.</p></div>
+<div><h3>Heat has less surface to leave by</h3><p>Loss scales with volume (length³) but cooling with surface (length²). Shrinking a core helps cooling per watt, but the higher loss density usually means the thermal limit, not saturation, sets the size.</p></div>
+<div><h3>Leakage becomes a design feature</h3><p>Pushing the windings apart for insulation raises leakage inductance. In a DAB that leakage is the power-transfer inductor L, so designers set the winding spacing to hit the L they need.</p></div>
+</div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Core materials</h2>
+<div style="margin-top:12px"><table class="stack"><thead><tr><th>Material</th><th>Saturation B</th><th>Published loss data point</th><th>Density</th><th>Typical use</th></tr></thead><tbody id="mtK"></tbody></table></div>
+<p class="hint">Sources: [C1] thyssenkrupp powercore H 110-27 (grain-oriented steel, 0.27 mm): typical loss 1.08 W/kg at 1.7 T, 50 Hz; saturation polarization 2.03 T; density 7.65 g/cm³. [C2] Magnetec: FeCuNbSiB nanocrystalline, 4.0 W/kg at 20 kHz, 200 mT; B<sub>sat</sub> 1.23 T. [C3] TDK N87 ferrite: 57 kW/m³ at 25 kHz, 200 mT, 100 °C (375 kW/m³ at 100 kHz); B<sub>sat</sub> 490 mT at 25 °C, 390 mT at 100 °C; density 4850 kg/m³. The nanocrystalline density of ≈7.3 g/cm³ is an assumed typical value.</p>
+</div></div>
+
+<div class="band pale"><div class="wrap"><h2>Check yourself</h2><div id="qK"></div></div></div>
+<div class="band"><div class="wrap"><h2>References for this tab</h2><ol id="refK" style="padding-left:1.4em;max-width:90ch"></ol></div></div>
+</section>
 
 <!-- ===================== TAB DAB ===================== -->
 <section id="dab" role="tabpanel" aria-labelledby="t-dab" hidden>
@@ -209,14 +479,16 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
 <div class="bar" role="radiogroup" aria-label="Modulation" id="modE" style="margin:12px 0 4px"></div>
 <p class="hint" id="modTxt"></p>
 <div class="ctrls">
-<div class="ctrl"><label for="e-ph">Outer phase shift φ <output id="e-ph-o"></output></label><input type="range" id="e-ph" min="-90" max="90" step="1" value="30"></div>
+<div class="ctrl"><label for="e-ph">Phase shift φ (between square-wave centres) <output id="e-ph-o"></output></label><input type="range" id="e-ph" min="-90" max="90" step="1" value="30"></div>
 <div class="ctrl"><label for="e-d">Voltage ratio d = V₂′/V₁ <output id="e-d-o"></output></label><input type="range" id="e-d" min="0.6" max="1.4" step="0.01" value="1"></div>
 <div class="ctrl"><label for="e-fs">Switching frequency <output id="e-fs-o"></output></label><input type="range" id="e-fs" min="10" max="100" step="5" value="20"></div>
 <div class="ctrl"><label for="e-L">Series inductance L <output id="e-L-o"></output></label><input type="range" id="e-L" min="20" max="150" step="5" value="60"></div>
 <div class="ctrl" id="e-a-w"><label for="e-a">Inner phase shift (zero-voltage interval) <output id="e-a-o"></output></label><input type="range" id="e-a" min="0" max="0.8" step="0.01" value="0.2"></div>
+<div class="ctrl"><label for="e-c"><span>Switch C<sub>oss</sub> (energy-equivalent)</span> <output id="e-c-o"></output></label><input type="range" id="e-c" min="0.2" max="5" step="0.1" value="1.5"></div>
 </div>
+<div class="bar" style="margin:4px 0 10px"><span class="hint" style="margin-right:4px">Presets:</span><button class="btn ghost" data-pre="rated">Rated, d = 1</button><button class="btn ghost" data-pre="light">Light load, d = 1.25</button><button class="btn ghost" data-pre="rev">Reverse flow</button><button class="btn ghost" data-pre="eps">Light load + EPS</button></div>
 <div class="readout" id="roE"></div>
-<div class="bar" style="margin-bottom:12px"><button class="btn" data-play>Pause sweep</button><span class="hint">ZVS check uses the sign of the inductor current at every leg transition (1 A minimum to charge the device capacitances).</span></div>
+<div class="bar" style="margin-bottom:12px"><button class="btn" data-play>Pause sweep</button><button class="btn ghost" data-reset>Reset</button><span class="hint">ZVS check: at each of the 8 leg transitions the inductor current must flow the right way <i>and</i> carry enough energy, ½·L·i² ≥ C<sub>oss,eq</sub>·V², to swing the two switch capacitances. Lossless model; dead time and magnetizing current are neglected.</span></div>
 <div class="scopes" id="scE"></div>
 <div class="scopes" style="margin-top:14px">
 <div class="scope"><h3>Power transfer characteristic</h3><div class="leg"><span><i style="background:var(--cob)"></i>P(φ) for current settings</span><span><i style="background:var(--or)"></i>operating point</span></div><div class="fig" id="pcE"><svg></svg></div></div>
@@ -253,16 +525,18 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
 <!-- ===================== TAB 3 ===================== -->
 <section id="devices" role="tabpanel" aria-labelledby="t-devices" hidden>
 <div class="band"><div class="wrap">
-<h2>How 3.3 kV parts run on a 13.8 kV grid</h2>
+<h2>How low-voltage switches run on a medium-voltage grid</h2>
 <p>No single switch can block the medium-voltage peak with margin to spare. So the SST is split into identical <b>cells</b>. On the MV side the cells are wired in <b>series</b>, so each one holds only its share of the voltage. On the LV side they are wired in <b>parallel</b>, so their currents add. This is called input-series, output-parallel (ISOP). Each cell’s own high-frequency transformer keeps it isolated from the others.</p>
 <div class="chainwrap" style="margin-top:20px">
 <div>
-<div class="ctrls" style="margin-top:0">
-<div class="ctrl"><label for="d-v">Grid line-to-line voltage <output id="d-v-o"></output></label><input type="range" id="d-v" min="0" max="4" step="1" value="2"></div>
-<div class="ctrl"><label for="d-k">Device voltage class <output id="d-k-o"></output></label><input type="range" id="d-k" min="0" max="5" step="1" value="2"></div>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls" style="margin-top:8px">
+<div class="ctrl"><label for="d-v">Grid line-to-line voltage <output id="d-v-o"></output></label><input type="range" data-nonum id="d-v" min="0" max="4" step="1" value="1"></div>
+<div class="ctrl"><label for="d-k">Device voltage class <output id="d-k-o"></output></label><input type="range" data-nonum id="d-k" min="0" max="5" step="1" value="1"></div>
 <div class="ctrl"><label for="d-u">DC link per device (utilisation) <output id="d-u-o"></output></label><input type="range" id="d-u" min="0.45" max="0.75" step="0.01" value="0.6"></div>
 <div class="ctrl"><label for="d-r">Redundant cells per phase <output id="d-r-o"></output></label><input type="range" id="d-r" min="0" max="3" step="1" value="1"></div>
-<div class="ctrl"><label for="d-p">SST rating <output id="d-p-o"></output></label><input type="range" id="d-p" min="0.5" max="5" step="0.25" value="1"></div>
+<div class="ctrl"><label class="chk" for="d-h"><input type="checkbox" id="d-h"> Third-harmonic (zero-sequence) injection, for three-phase star stacks</label></div>
+<div class="ctrl"><label for="d-p">SST rating <output id="d-p-o"></output></label><input type="range" id="d-p" min="0.5" max="5" step="0.25" value="2"></div>
 </div>
 <div class="readout" id="roD"></div>
 </div>
@@ -301,20 +575,196 @@ th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
 <div class="band pale"><div class="wrap"><h2>Check yourself</h2><div id="qD"></div></div></div>
 </section>
 
+
+<!-- ===================== TAB GRID ===================== -->
+<section id="grid" role="tabpanel" aria-labelledby="t-grid" hidden>
+<div class="band"><div class="wrap">
+<h2>Three-phase structure</h2>
+<p>A three-phase SST is three cell stacks, one per phase, joined at a star point. Every cell in all three stacks feeds the same LV DC bus. An LV inverter then builds the customer’s supply.</p>
+<div class="scroll" style="margin-top:12px"><div style="min-width:640px" id="triG"></div></div>
+<div class="grid2" style="margin-top:16px">
+<ul>
+<li><b>Ripple cancels on the LV side.</b> Each phase’s power pulses at 120 Hz, so each cell’s MV link ripples. The three phases’ pulsations sum to a constant, though, so the shared LVDC bus sees steady power.</li>
+<li><b>Phase balancing.</b> Because all cells share one LV bus, the controller can draw balanced MV currents even when LV loads are unbalanced. With an unbalanced MV supply it shifts power between stacks by injecting zero-sequence voltage.</li>
+<li><b>Star point.</b> The star point usually floats, or is impedance-grounded, so zero-sequence voltage can be used freely. The LV side is grounded separately, and the cell transformers provide the isolation.</li></ul>
+<ul>
+<li><b>Making a neutral.</b> A US 120/208 V or 277/480 V four-wire supply needs a neutral that can carry unbalanced and triplen current. Options are a four-leg inverter, a split DC link with its midpoint as neutral, or a small zig-zag grounding transformer.</li>
+<li><b>Split-phase 120/240 V.</b> A single-phase residential supply can come from a full-bridge inverter with a split DC bus, or from two legs referenced to a midpoint.</li>
+<li><b>Ratings.</b> The LV inverter must carry neutral current, 100 % unbalanced load and motor-start surges. These usually size the LV side, not the average power.</li></ul>
+</div></div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Third-harmonic injection saves cells</h2>
+<p>A star-connected stack does not have to make a pure sine wave. Adding a third harmonic to all three phase references flattens each stack’s peak. Third harmonics are in phase in all three phases, so they cancel in every line-to-line voltage and the grid never sees them. At 1/6 of the fundamental, the stack peak drops to 0.866, so about 13 % fewer cells are needed.</p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls"><div class="ctrl"><label for="g-k">Injected third harmonic (fraction of fundamental) <output id="g-k-o"></output></label><input type="range" id="g-k" min="0" max="0.3" step="0.005" value="0.1667"></div></div>
+<div class="readout" id="roG3"></div>
+<div class="scopes" id="scG"></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Control architecture</h2>
+<p>An SST runs many control loops at once. They are nested so that each acts on its own timescale: fast current loops inside slower voltage and balancing loops.</p>
+<div class="scroll" style="margin-top:12px"><div style="min-width:680px" id="ctlG"></div></div>
+<ul style="margin-top:12px">
+<li><b>MV rectifier:</b> a PLL locks to the grid. The current loop (proportional-resonant per phase, or dq) makes sinusoidal current. The outer loop holds the <i>sum</i> of the cell DC-link voltages and sets the current amplitude and the reactive-power set-point.</li>
+<li><b>Cell balancing:</b> small corrections to each cell’s duty, plus zero-sequence voltage between phases, keep every cell’s DC link equal. Without them, component tolerances let one cell drift towards its device rating.</li>
+<li><b>Isolation stage:</b> each DAB’s phase shift regulates the LVDC bus, or holds its own MV cell link. Alternatively a resonant DCX runs at a fixed ratio and lets the other loops do the regulating (see the Losses &amp; practicalities tab).</li>
+<li><b>LV inverter:</b> regulates output voltage and frequency. It uses droop or grid-forming control when units run in parallel, and limits current during faults.</li>
+<li><b>Supervisor:</b> start-up sequencing, cell bypass on failure, protection, and set-points from the operator.</li></ul>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Protection: the fault-current gap</h2>
+<p>A conventional transformer delivers fault current of about 1/Z per unit, roughly 17× rated at 5.75 % impedance. That is what makes downstream fuses and breakers clear fast. An SST’s semiconductors can carry only about 1.5–2× rated before they must limit or trip, so the usual coordination no longer works on its own.</p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls">
+<div class="ctrl"><label for="g-z">Conventional transformer impedance <output id="g-z-o"></output></label><input type="range" id="g-z" min="2" max="8" step="0.25" value="5.75"></div>
+<div class="ctrl"><label for="g-l">SST current limit <output id="g-l-o"></output></label><input type="range" id="g-l" min="1.2" max="3" step="0.1" value="2"></div>
+<div class="ctrl"><label for="g-b">Downstream breaker rating, % of unit rating <output id="g-b-o"></output></label><input type="range" id="g-b" min="2" max="60" step="1" value="20"></div>
+<div class="ctrl"><label for="g-p">Breaker instantaneous pickup <output id="g-p-o"></output></label><input type="range" id="g-p" min="5" max="12" step="0.5" value="10"></div>
+</div>
+<div class="bars" id="barG"></div>
+<p id="msgG" style="font-weight:600"></p>
+<p class="hint">Bolted fault on the LV bus, infinite MV source, multiples of the unit’s rated current. Illustrative: real fault levels also depend on cable impedance, arc resistance and the source.</p>
+<div class="cards" id="proG"></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Insulation and impulse withstand</h2>
+<p>A utility expects any device on a 15 kV-class feeder to survive the same lightning-impulse test as the transformer it replaces. In an SST that burden falls on every cell’s medium-frequency transformer and on the cell-to-ground insulation.</p>
+<div style="margin-top:12px"><table class="stack"><thead><tr><th>Voltage class</th><th>Typical systems</th><th>Standard BIL</th></tr></thead><tbody id="bilG"></tbody></table></div>
+<ul style="margin-top:14px">
+<li><b>Impulse:</b> the standard 1.2/50 µs lightning wave at the BIL level. MV surge arresters at the SST terminals clamp most of it, and the insulation must coordinate with the arrester’s protective level. One published 7.2 kV current-source SST was built and tested with 90 kV lightning protection [G5].</li>
+<li><b>Partial discharge under PWM:</b> fast, repetitive edges age insulation faster than 60 Hz stress does. Designs specify partial-discharge inception well above the working voltage, often with field grading and potting.</li>
+<li><b>dv/dt and common-mode current:</b> every switching edge drives current through the transformer’s interwinding capacitance. Shield windings, low-capacitance winding layouts and common-mode chokes contain it.</li>
+<li><b>Creepage and clearance:</b> distances set by pollution degree and altitude often make the medium-frequency transformer bigger than its magnetics alone would need.</li></ul>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Standards that apply</h2>
+<p>An SST sits between product families, so a design is usually qualified against several existing standards:</p>
+<div class="cards" id="stdG"></div>
+</div></div>
+
+<div class="band"><div class="wrap"><h2>Check yourself</h2><div id="qG"></div></div></div>
+<div class="band pale"><div class="wrap"><h2>References for this tab</h2><ol id="refG" style="padding-left:1.4em;max-width:90ch"></ol></div></div>
+</section>
+
+<!-- ===================== TAB REAL ===================== -->
+<section id="real" role="tabpanel" aria-labelledby="t-real" hidden>
+<div class="band"><div class="wrap">
+<h2>Losses and efficiency vs. load</h2>
+<p>An iron-core transformer has small fixed (no-load) losses and copper losses that grow with load squared. An SST adds fixed losses that do not go away at light load: auxiliary power, gate drivers, fans or pumps, and magnetizing and switching losses that are only partly soft-switched. So its efficiency falls off more steeply at light load, which matters because distribution transformers spend most of their life lightly loaded.</p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls">
+<div class="ctrl"><label for="r-x">Load <output id="r-x-o"></output></label><input type="range" id="r-x" min="5" max="100" step="1" value="50"></div>
+<div class="ctrl"><label for="r-f">SST fixed losses (% of rating) <output id="r-f-o"></output></label><input type="range" id="r-f" min="0.1" max="1.5" step="0.05" value="0.6"></div>
+<div class="ctrl"><label for="r-s">SST switching / core losses at rated (%) <output id="r-s-o"></output></label><input type="range" id="r-s" min="0.2" max="2" step="0.05" value="0.8"></div>
+<div class="ctrl"><label for="r-c">SST conduction losses at rated (%) <output id="r-c-o"></output></label><input type="range" id="r-c" min="0.3" max="2" step="0.05" value="1"></div>
+<div class="ctrl"><label for="r-n">Transformer no-load loss (%) <output id="r-n-o"></output></label><input type="range" id="r-n" min="0.05" max="0.4" step="0.01" value="0.12"></div>
+<div class="ctrl"><label for="r-l">Transformer load loss at rated (%) <output id="r-l-o"></output></label><input type="range" id="r-l" min="0.4" max="1.5" step="0.05" value="0.9"></div>
+</div>
+<div class="readout" id="roR"></div>
+<div class="grid2">
+<div class="scope"><h3>Efficiency vs. load</h3><div class="leg"><span><i style="background:var(--cob)"></i>60 Hz transformer</span><span><i style="background:var(--or)"></i>SST (three-stage)</span></div><div class="fig" id="effR" style="min-height:260px"><svg></svg></div></div>
+<div class="scope"><h3>SST loss breakdown at the chosen load</h3><div class="bars" id="brkR" style="margin-top:10px"></div><p class="hint">Illustrative loss model, not measured data. Losses scale as: fixed, ∝ load (switching, core), and ∝ load² (conduction). Enter your own design’s numbers. The defaults give about 97.6 % at full load, in line with published prototypes [R2, R3]. The transformer defaults sit near the DOE minimum at 50 % load [R1].</p></div>
+</div>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>DAB or resonant DC transformer?</h2>
+<p>Many SSTs replace the phase-shift DAB with a resonant converter (LLC, or the symmetric CLLC for two-way flow) run at a fixed frequency near resonance. This “DC transformer” (DCX) has a fixed voltage ratio, and the rectifier and inverter do all the regulating. One GE design paired hard-switched AC stages with a resonant DC-DC stage switched around 180 kHz [R5].</p>
+<div style="margin-top:12px"><table class="stack"><thead><tr><th>Aspect</th><th>Dual active bridge</th><th>Resonant DCX (LLC / CLLC)</th></tr></thead><tbody id="dcxR"></tbody></table></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Practical engineering</h2>
+<div class="cards" id="pracR"></div>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Where SSTs are being deployed</h2>
+<p>Data centres are the first large market. There, an SST can feed an 800 V DC bus directly and replace several separate pieces of equipment. Items below are company announcements and press reports, so check current status before relying on them.</p>
+<div class="cards" id="depR"></div>
+</div></div>
+
+<div class="band"><div class="wrap"><h2>Check yourself</h2><div id="qR"></div></div></div>
+<div class="band pale"><div class="wrap"><h2>References for this tab</h2><ol id="refR" style="padding-left:1.4em;max-width:90ch"></ol></div></div>
+</section>
+
+
+<!-- ===================== TAB TAM ===================== -->
+<section id="tam" role="tabpanel" aria-labelledby="t-tam" hidden>
+<div class="band"><div class="wrap">
+<h2>Total addressable market: SSTs and DC-output power</h2>
+<p>Published forecasts for the SST market disagree by more than ten times, because they define the market differently. Broad “all-application” reports (rail traction, grid, EV charging and industry) mostly put SST revenue in the low hundreds of millions of dollars today. The newer data-centre forecasts, written after the move to 800 V DC began, are much larger. Dell’Oro, for example, expects SSTs to approach $6 billion by 2030 as full DC distribution takes hold [T1]. Use the published figures for context, and the bottom-up model below to test your own assumptions.</p>
+<div class="readout" id="roT0"></div>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>What the analysts say</h2>
+<p>Each row shows a report’s final forecast value, on a log scale so that $0.4 billion and $60 billion fit on one axis. The rows are grouped by what each report counts.</p>
+<div class="bars" id="dotT" style="margin-top:12px"></div>
+<div style="margin-top:16px"><table class="stack"><thead><tr><th>Source</th><th>What it counts</th><th>Base</th><th>Forecast</th><th>CAGR</th></tr></thead><tbody id="tabT"></tbody></table></div>
+<p class="hint">Figures as published in report summaries and press releases (2026). Methods, scope and base years differ, and full reports are paywalled. Treat the spread as the uncertainty, not any single number. For scale, distribution transformers are a much larger market, about $21–43 billion in 2025 depending on the source [T13, T14].</p>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Bottom-up: DC-output SSTs for data centres</h2>
+<p>A standard TAM → SAM → SOM build. <b>TAM</b> is all medium-voltage-to-DC conversion for new data-centre capacity built on 400/800 V DC, whatever the technology. <b>SAM</b> is the part served by SSTs rather than 60 Hz transformer-rectifier units. <b>SOM</b> is the share one supplier could realistically win. Defaults marked “source” come from the references; the others are assumptions for you to replace.</p>
+<div class="bar"><button class="btn ghost" data-reset>Reset</button></div>
+<div class="ctrls">
+<div class="ctrl"><label for="t-gw">New data-centre capacity, 2026 (GW/yr, source) <output id="t-gw-o"></output></label><input type="range" id="t-gw" min="5" max="60" step="1" value="20"></div>
+<div class="ctrl"><label for="t-g">Growth of yearly additions (assumption) <output id="t-g-o"></output></label><input type="range" id="t-g" min="-5" max="25" step="1" value="8"></div>
+<div class="ctrl"><label for="t-d0">Share on 400/800 V DC, 2026 (assumption) <output id="t-d0-o"></output></label><input type="range" id="t-d0" min="0" max="30" step="1" value="3"></div>
+<div class="ctrl"><label for="t-d1">Share on 400/800 V DC, 2030 (source: &gt;⅓) <output id="t-d1-o"></output></label><input type="range" id="t-d1" min="0" max="100" step="1" value="35"></div>
+<div class="ctrl"><label for="t-d2">Share on 400/800 V DC, 2035 (assumption) <output id="t-d2-o"></output></label><input type="range" id="t-d2" min="0" max="100" step="1" value="60"></div>
+<div class="ctrl"><label for="t-ss">SST share of that DC capacity, from 2030 (assumption) <output id="t-ss-o"></output></label><input type="range" id="t-ss" min="0" max="100" step="1" value="50"></div>
+<div class="ctrl"><label for="t-rf">SST kVA installed per kW of capacity (assumption) <output id="t-rf-o"></output></label><input type="range" id="t-rf" min="1" max="2" step="0.05" value="1.2"></div>
+<div class="ctrl"><label for="t-pr">SST price, $/kVA (assumption) <output id="t-pr-o"></output></label><input type="range" id="t-pr" min="50" max="1000" step="10" value="250"></div>
+<div class="ctrl"><label for="t-pd">Price decline per year (assumption) <output id="t-pd-o"></output></label><input type="range" id="t-pd" min="0" max="15" step="1" value="5"></div>
+<div class="ctrl"><label for="t-so">Your obtainable share of SAM, SOM (assumption) <output id="t-so-o"></output></label><input type="range" id="t-so" min="1" max="50" step="1" value="10"></div>
+<div class="ctrl"><label for="t-y">Year to report <output id="t-y-o"></output></label><input type="range" id="t-y" min="2026" max="2035" step="1" value="2030"></div>
+</div>
+<div class="readout" id="roT"></div>
+<p id="msgT" style="font-weight:600"></p>
+<div class="scopes" id="scT"></div>
+<p class="hint">Model: additions(y) = additions(2026) × (1 + growth)<sup>y−2026</sup>. DC share ramps linearly 2026 → 2030 → 2035. SST share ramps from zero in 2026 (hyperscaler pilots) to your value by 2030; Dell’Oro has commercial scale starting in 2028 [T1]. Price falls by the yearly decline. TAM uses the same price for all MV-to-DC technologies, so it is an upper-bound simplification. The 2026 capacity default reflects JLL’s outlook of roughly 97–100 GW added between 2025/26 and 2030 [T11]. The DC share for 2030 reflects Dell’Oro’s view that 400/800 V DC racks will be more than a third of IT capacity added in 2030 [T1].</p>
+</div></div>
+
+<div class="band pale"><div class="wrap">
+<h2>Beyond data centres: other DC-output segments</h2>
+<p>Add other markets where an SST would feed a DC bus. Enter the yearly capacity, the share you expect SSTs to serve, and a price. These start at zero because no comparable published capacity figures were found for this tool; use your own market data.</p>
+<div style="margin-top:10px"><table class="stack"><thead><tr><th>Segment</th><th>New capacity (GW/yr)</th><th>SST share (%)</th><th>Price ($/kVA)</th><th>SAM ($/yr)</th></tr></thead><tbody id="segT"></tbody></table></div>
+<p class="hint" id="segTs"></p>
+<div class="cards">
+<div><h3>EV fast charging</h3><p>Megawatt charging hubs need MV service and a DC bus, which suits a DC-output SST. DOE-funded designs (13.2 kV, 1 MVA) and products for truck charging are in development [T15, T16].</p></div>
+<div><h3>Storage, solar and electrolysers</h3><p>All are DC by nature. An SST can connect them to MV without a 60 Hz transformer, competing with today’s PCS-plus-transformer skids (see the DC SST vs battery PCS tab).</p></div>
+<div><h3>Rail and grid</h3><p>Traction SSTs (lighter on-board transformers) and grid-support SSTs are part of the broad analyst forecasts above, but they mostly produce AC or feed traction drives, so they are not DC-output in this sense.</p></div>
+</div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Reading TAM numbers critically</h2>
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+<div><h3>Definitions drive the answer</h3><p>Whether a forecast counts the whole MV-to-DC power block, just the converter, data centres only, or every application changes the result by 10× or more. Check what is counted before comparing.</p></div>
+<div><h3>Adoption timing is the biggest lever</h3><p>A two-year slip in SST adoption moves most of the 2030 value out of the window. Dell’Oro places hyperscaler pilots in 2026, commercial scale in 2028, and native 800 V DC server trays in volume from late 2028 [T1].</p></div>
+<div><h3>Competing DC routes</h3><p>A 60 Hz transformer feeding an MV or LV rectifier (a transformer-rectifier unit, or a “power sidecar” rack) also delivers 800 V DC. SSTs must win on footprint, efficiency, lead time and cost against that route, not just against AC.</p></div>
+<div><h3>Price is falling, volume is rising</h3><p>Dollar TAM can grow more slowly than GW deployed as prices fall. Model both, as the price-decline slider does.</p></div>
+</div>
+</div></div>
+
+<div class="band pale"><div class="wrap"><h2>References for this tab</h2><ol id="refT" style="padding-left:1.4em;max-width:90ch"></ol></div></div>
+</section>
+
 <!-- ===================== SHARED ===================== -->
-<section class="band pale"><div class="wrap grid2">
-<div><h2>Why high frequency shrinks the transformer</h2>
-<p>A transformer winding must satisfy <b>V = 4.44 · f · N · A · B<sub>max</sub></b>. For the same voltage, turns and flux density, the core cross-section A falls in proportion to 1/f.</p>
-<p>In practice the shrink is smaller than the ideal: B<sub>max</sub> must be lowered at high frequency to keep core loss down, and MV insulation clearances do not shrink at all.</p>
-<div class="ctrl" style="margin-top:14px"><label for="f-f">Operating frequency <output id="f-f-o"></output></label><input type="range" id="f-f" min="0" max="1" step="0.001" value="0.6"></div>
-<div class="readout" id="roF"></div></div>
-<div class="fig" id="figF" style="min-height:300px"><svg></svg></div>
-</div></section>
+
 
 <section class="band"><div class="wrap">
 <h2>Side by side</h2>
 <div style="margin-top:14px"><table class="stack"><thead><tr><th>Feature</th><th>60 Hz transformer</th><th>SST AC → AC</th><th>SST AC → DC → AC</th></tr></thead><tbody id="cmp"></tbody></table></div>
-<p class="hint">Efficiency and size figures are typical ranges from published prototypes; real designs vary widely.</p>
+<p class="hint">Sources: [a] <a href="https://www.law.cornell.edu/cfr/text/10/431.196">10 CFR 431.196</a>, US DOE distribution-transformer efficiency standards (liquid-immersed, 50 % load). [b] <a href="https://ieeexplore.ieee.org/document/10362631">13.8 kV / 400 kW SST fast charger, IEEE</a>, 97.6 % peak. [c] <a href="https://typeset.io/pdf/analysis-and-cell-level-experimental-verification-of-a-25-kw-6n7rgwifck.pdf">Huber et al., ETH Zurich, CPSS TPEA 2017</a>, 97.5 % peak (cell). [d] <a href="https://research-collection.ethz.ch/bitstream/handle/20.500.11850/342562/3/21_99_Efficient_10kV_SiC-Based_7kV-400V_Rothmund_Accepted-Version_a.pdf">Rothmund et al., ETH Zurich, 10 kV SiC 7 kV–400 V DC-DC</a>, 99.0 % full load (calorimetric). BIL: <a href="https://eaton.com/content/dam/eaton/products/design-guides---consultant-audience/canada/cag/eaton-pad-mounted-transformers-consulting-application-guide-tb01909001e-tab-17-ca08104001e-ca.pdf">Eaton pad-mount application guide</a> (IEEE C57.12.00 levels). Size figures are qualitative.</p>
 </div></section>
 </main>
 
@@ -327,10 +777,10 @@ const frac=x=>x-Math.floor(x);
 
 /* ---------- tabs ---------- */
 const tabs=$$('[role=tab]');
-function show(id){tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);$('#'+t.getAttribute('aria-controls')).hidden=!on});cur=id}
+function show(id){tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);$('#'+t.getAttribute('aria-controls')).hidden=!on;if(on&&t.parentElement.scrollWidth>t.parentElement.clientWidth)t.parentElement.scrollTo({left:t.offsetLeft-24,behavior:'smooth'})});cur=id}
 let cur='ac-ac';
 tabs.forEach(t=>t.addEventListener('click',()=>{const id=t.getAttribute('aria-controls');show(id);history.replaceState(null,'','#'+id)}));
-const fromHash=()=>{const h=location.hash.slice(1);if(['ac-ac','ac-dc-ac','dab','devices'].includes(h))show(h)};
+const fromHash=()=>{const h=location.hash.slice(1);if(['ac-ac','ac-dc-ac','dcsst','pcs','econ','core','dab','devices','grid','real','tam'].includes(h))show(h)};
 window.addEventListener('hashchange',fromHash);
 
 /* ---------- block chain diagrams ---------- */
@@ -357,8 +807,8 @@ function chain(el,cfg){
       const cx=i=>gap*(i+1)+bw*i+bw/2;
       for(let i=0;i<=n;i++){const x0=i?cx(i-1)+s/2:4,x1=i<n?cx(i)-s/2:W-4,ym=y+s/2;
         h+=`<line class="flow ${cfg.rev?'rev':''} ${cfg.stop?'stop':''}" x1="${x0}" y1="${ym}" x2="${x1}" y2="${ym}" stroke="var(--or)" stroke-width="3"/>`;
-        const lx=(x0+x1)/2,nd=cfg.nodes[i];
-        h+=`<text x="${lx}" y="${y-22}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${nd[0]}</text><text x="${lx}" y="${y-7}" text-anchor="middle" font-size="12" fill="var(--mut)">${nd[1]}</text>`}
+        const nd=cfg.nodes[i],anc=i===0?'start':i===n?'end':'middle',lx=i===0?2:i===n?W-2:(x0+x1)/2;
+        h+=`<text x="${lx}" y="${y-22}" text-anchor="${anc}" font-size="12.5" font-weight="600" fill="var(--ink)">${nd[0]}</text><text x="${lx}" y="${y-7}" text-anchor="${anc}" font-size="12" fill="var(--mut)">${nd[1]}</text>`}
       cfg.blocks.forEach((b,i)=>{h+=blockSVG(b,cx(i)-s/2,y,s,i===sel);b.name.forEach((ln,k)=>h+=`<text x="${cx(i)}" y="${y+s+18+k*15}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ln}</text>`)});
       if(cfg.group){const [a,z,lab]=cfg.group,x0=cx(a)-bw/2-4,x1=cx(z)+bw/2+4,yy=y+s+52;
         h+=`<path d="M${x0} ${yy-8}V${yy}H${x1}V${yy-8}" fill="none" stroke="var(--cob)" stroke-width="1.6"/><text x="${(x0+x1)/2}" y="${yy+18}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cob)">${lab}</text>`}
@@ -370,7 +820,7 @@ function chain(el,cfg){
         h+=`<text x="${x+s/2+14}" y="${(y0+y1)/2-2}" font-size="12.5" font-weight="600" fill="var(--ink)">${nd[0]}</text><text x="${x+s/2+14}" y="${(y0+y1)/2+13}" font-size="12" fill="var(--mut)">${nd[1]}</text>`}
       cfg.blocks.forEach((b,i)=>{h+=blockSVG(b,x,yb(i),s,i===sel);b.name.forEach((ln,k)=>h+=`<text x="${x+s+14}" y="${yb(i)+s/2+5+(k-(b.name.length-1)/2)*15}" font-size="13" fill="var(--ink)">${ln}</text>`)});
       if(cfg.group){const [a,z,lab]=cfg.group,xx=W-18,y0=yb(a)-6,y1=yb(z)+s+6;
-        h+=`<path d="M${xx-8} ${y0}H${xx}V${y1}H${xx-8}" fill="none" stroke="var(--cob)" stroke-width="1.6"/><text transform="translate(${xx+2} ${(y0+y1)/2}) rotate(90)" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cob)" dy="-6">DAB</text>`}
+        h+=`<path d="M${xx-8} ${y0}H${xx}V${y1}H${xx-8}" fill="none" stroke="var(--cob)" stroke-width="1.6"/><text transform="translate(${xx+2} ${(y0+y1)/2}) rotate(90)" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cob)" dy="-6">${cfg.glab||'DAB'}</text>`}
       svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     }
     svg.innerHTML=h;
@@ -388,7 +838,7 @@ const chainA=chain($('#chainA'),{info:$('#infoA'),
  {t:'c',a:'ac',b:'hf',name:['Input','converter'],txt:'A full bridge of bidirectional switches chops the 60 Hz line voltage into a high-frequency square wave whose envelope follows the line sine wave.',
   pts:['Switches alternate at f<sub>sw</sub> (S1·S4, then S2·S3), giving v<sub>1</sub> = v<sub>in</sub>·sq(t).','Average voltage on the transformer is zero every carrier period, so the core never saturates.','No DC link, no bulk capacitors — energy is not stored.','Commutation needs a multi-step sequence (no freewheeling diode path), often with soft-switching aids.']},
  {t:'x',name:['HF','transformer'],txt:'Provides galvanic isolation and the main voltage step (n : 1). Because it sees kHz instead of 60 Hz, its core is a fraction of the size.',
-  pts:['V = 4.44·f·N·A·B: higher f means smaller core area A.','Nanocrystalline, amorphous or ferrite cores replace silicon steel.','Leakage inductance, winding proximity loss and MV insulation (partial discharge, dv/dt) dominate the design.']},
+  pts:['The winding sees a square wave (with a sine envelope), so V = 4·f·N·A·B at the envelope peak (4.44 applies to sine waves). Higher f means smaller core area A.','Nanocrystalline, amorphous or ferrite cores replace silicon steel.','Leakage inductance, winding proximity loss and MV insulation (partial discharge, dv/dt) dominate the design.']},
  {t:'c',a:'hf',b:'ac',name:['Output','converter'],txt:'A second bidirectional bridge switches in sync with the first, “unfolding” the HF wave back into a 60 Hz sine. Adding PWM gating trims the output amplitude.',
   pts:['Synchronous switching: v<sub>out</sub> = (v<sub>in</sub>/n)·g(t), where g is the PWM gate.','Duty d sets output: V<sub>out</sub> ≈ d·V<sub>in</sub>/n — on-load voltage regulation.','An LC filter removes the switching ripple.','Input disturbances still reach the output: there is nothing to buffer them.']}
  ]});
@@ -397,7 +847,7 @@ const chainB=chain($('#chainB'),{info:$('#infoB'),group:[1,3,'Dual active bridge
  nodes:[['MV AC','7.2 kV · 60 Hz'],['MVDC','≈1 kV / cell'],['HF AC','±V₁'],['HF AC','±V₂'],['LVDC','800 V'],['LV AC','240 V']],
  blocks:[
  {t:'c',a:'ac',b:'dc',name:['Active','rectifier'],txt:'A PWM boost rectifier (active front end) draws sinusoidal current and regulates the MV DC link. In MV designs, many H-bridge cells are stacked in series so each device sees only a share of the voltage.',
-  pts:['Current can be in phase with voltage (PF = 1) or shifted to supply/absorb reactive power.','Cascaded H-bridge cells: e.g. ~12 × 1 kV cells per 7.2 kV phase, depending on device rating.','Single-phase cells see a 120 Hz power ripple on their DC link, sized by the capacitor.','Isolates the grid from load harmonics.']},
+  pts:['Current can be in phase with voltage (PF = 1) or shifted to supply/absorb reactive power.','Cascaded H-bridge cells: e.g. 11 cells + 1 spare of ~1 kV each per phase on a 12.47 kV system (see the Devices tab).','Each single-phase cell sees a 120 Hz power ripple on its DC link. Its amplitude is S / (2ω·C·V<sub>dc</sub>), so it grows with reactive power as well as real power.','Isolates the grid from load harmonics.']},
  {t:'c',a:'dc',b:'hf',name:['DAB','bridge 1'],txt:'Turns the MV DC link into a ±V₁ square wave at 50 % duty and tens of kHz.',
   pts:['Power is set by phase shift, not duty cycle.','Turns on with zero voltage switching (ZVS) when inductor current is negative at its rising edge.','SiC MOSFETs make 20–100 kHz practical at kV levels.']},
  {t:'x',name:['HF transformer','+ inductor L'],txt:'Isolation and voltage step. The series inductance L — often the transformer’s own leakage — is the element that actually transfers the power.',
@@ -405,22 +855,24 @@ const chainB=chain($('#chainB'),{info:$('#infoB'),group:[1,3,'Dual active bridge
  {t:'c',a:'hf',b:'dc',name:['DAB','bridge 2'],txt:'An identical bridge makes a ±V₂ square wave, shifted by φ from bridge 1. Its output is rectified onto the LV DC bus.',
   pts:['Bridge 1 leads (φ > 0): power flows MV → LV. Bridge 2 leads: power reverses.','ZVS for both bridges is easiest when d = V₂′/V₁ ≈ 1; at light load with d ≠ 1, ZVS is lost.','In MV SSTs, the LV sides of all cells are paralleled (input-series, output-parallel).']},
  {t:'c',a:'dc',b:'ac',name:['LV','inverter'],txt:'A PWM inverter turns the LV DC bus into the customer’s AC — at any amplitude and frequency, independent of the grid.',
-  pts:['Output stays regulated through MV sags while the DC links hold up.','Can island, balance phases and cancel load harmonics.','The 800 V DC bus is a ready port for solar, batteries and EV chargers.']}
+  pts:['Output stays regulated through sags the rectifier can ride through, or for longer with storage on the LVDC bus.','Can island, balance phases and cancel load harmonics.','The 800 V DC bus is a ready port for solar, batteries and EV chargers.']}
  ]});
 
 /* ---------- scope plotting ---------- */
-const plots=[];
+const plots=[];const fmtT=v=>{const a=Math.abs(v);return a>=100?v.toFixed(0):a>=1?(+v.toFixed(1)).toString():a===0?'0':(+v.toFixed(2)).toString()};
 function scope(host,title,legend,gen,kind){
   const d=document.createElement('div');d.className='scope';
   d.innerHTML=`<h3>${title}</h3><div class="leg">${legend.map(l=>`<span><i style="background:${l[1]}"></i>${l[0]}</span>`).join('')}<span class="fs"></span></div><div class="fig"><svg></svg></div>`;
   host.appendChild(d);const svg=d.querySelector('svg');const p={svg,gen,kind,W:0,fs:d.querySelector('.fs')};
-  p.draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;p.W=W;const c=gen();const {lo,hi}=c,pad=6;
-    const Y=v=>pad+(hi-v)/(hi-lo)*(H-2*pad);let h='';
-    if(lo<0&&hi>0)h+=`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`;
-    for(let k=1;k<4;k++)h+=`<line x1="${W*k/4}" x2="${W*k/4}" y1="0" y2="${H}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
-    c.s.forEach(s=>{const n=s.y.length;let pth='';for(let i=0;i<n;i++)pth+=(i?'L':'M')+(i/(n-1)*W).toFixed(1)+' '+Y(s.y[i]).toFixed(1);
+  p.draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const c=gen();const {lo,hi}=c,L0=W<420?44:54,R0=10,T0=8,B0=22,pw=W-L0-R0,ph=H-T0-B0;p.W=pw;p.x0=L0;
+    const Y=v=>T0+(hi-v)/(hi-lo)*ph,X=f=>L0+f*pw;let h='';const yu=c.yu||'';
+    const yt=[hi,lo];if(lo<0&&hi>0)yt.push(0);else yt.push((lo+hi)/2);
+    yt.forEach((v,k)=>h+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'':'stroke-dasharray="2 4"'}/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${fmtT(v)}${k===0&&yu?' '+yu:''}</text>`);
+    const xr=c.xr||[0,1,''];for(let k=0;k<=4;k++){const x=X(k/4),v=xr[0]+(xr[1]-xr[0])*k/4;
+      h+=`<line x1="${x}" x2="${x}" y1="${T0}" y2="${T0+ph}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-5}" text-anchor="${k===0?'start':k===4?'end':'middle'}" font-size="11" fill="var(--mut)">${fmtT(v)}${k===4&&xr[2]?' '+xr[2]:''}</text>`}
+    c.s.forEach(s=>{const n=s.y.length;let pth='';for(let i=0;i<n;i++)pth+=(i?'L':'M')+X(i/(n-1)).toFixed(1)+' '+Y(s.y[i]).toFixed(1);
       h+=`<path d="${pth}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" stroke-opacity="${s.o||1}" stroke-linejoin="round"/>`});
-    h+=`<line class="cur" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--ink)" stroke-width="1.2"/>`;
+    h+=`<line class="cur" x1="${L0}" x2="${L0}" y1="${T0}" y2="${T0+ph}" stroke="var(--ink)" stroke-width="1.2"/>`;
     svg.innerHTML=h;p.cur=svg.querySelector('.cur');p.fs.textContent=c.fs||''};
   const ro=new ResizeObserver(p.draw);ro.observe(svg);plots.push(p);return p;
 }
@@ -437,10 +889,10 @@ function acac(){const cyc=cycA(),Vp=7.2e3*Math.SQRT2,vin=[],v1=[],v2=[],pw=[],fl
 let dA=acac();
 const scA=$('#scA');
 const sA=[
- scope(scA,'1 · MV input',[['v<sub>in</sub>',C1]],()=>({lo:-11.5,hi:11.5,s:[{y:dA.vin,c:C1}],fs:'full scale ±11.5 kV'}),'line'),
- scope(scA,'2 · Input converter output (HF, sine envelope)',[['v₁',C1],['envelope',C3]],()=>({lo:-11.5,hi:11.5,s:[{y:dA.v1,c:C1,w:1.2},{y:dA.vin,c:C3,w:1.2,o:.7}],fs:'±11.5 kV'}),'line'),
- scope(scA,'3 · Transformer secondary (HF)',[['v₂ = v₁ / n',C2]],()=>{const f=dA.Vp/A.n*1.15;return {lo:-f,hi:f,s:[{y:dA.v2,c:C2,w:1.2}],fs:`±${f.toFixed(0)} V`}},'line'),
- scope(scA,'4 · LV output: PWM and after the filter',[['PWM',C3],['filtered',C2]],()=>{const f=dA.Vp/A.n*1.15;return {lo:-f,hi:f,s:[{y:dA.pw,c:C3,w:1,o:.6},{y:dA.fl,c:C2,w:2.6}],fs:`±${f.toFixed(0)} V`}},'line')];
+ scope(scA,'1 · MV input',[['v<sub>in</sub>',C1]],()=>({lo:-11.5,hi:11.5,s:[{y:dA.vin,c:C1}],xr:[0,16.7,'ms'],yu:'kV'}),'line'),
+ scope(scA,'2 · Input converter output (HF, sine envelope)',[['v₁',C1],['envelope',C3]],()=>({lo:-11.5,hi:11.5,s:[{y:dA.v1,c:C1,w:1.2},{y:dA.vin,c:C3,w:1.2,o:.7}],xr:[0,16.7,'ms'],yu:'kV'}),'line'),
+ scope(scA,'3 · Transformer secondary (HF)',[['v₂ = v₁ / n',C2]],()=>{const f=dA.Vp/A.n*1.15;return {lo:-f,hi:f,s:[{y:dA.v2,c:C2,w:1.2}],xr:[0,16.7,'ms'],yu:'V'}},'line'),
+ scope(scA,'4 · LV output: PWM and after the filter',[['PWM',C3],['filtered',C2]],()=>{const f=dA.Vp/A.n*1.15;return {lo:-f,hi:f,s:[{y:dA.pw,c:C3,w:1,o:.6},{y:dA.fl,c:C2,w:2.6}],xr:[0,16.7,'ms'],yu:'V'}},'line')];
 function updA(){A.fs=+$('#a-fs').value;A.n=+$('#a-n').value;A.m=+$('#a-m').value;
   $('#a-fs-o').textContent=A.fs+' kHz';$('#a-n-o').textContent=A.n+' : 1';$('#a-m-o').textContent=Math.round(A.m*100)+' %';
   dA=acac();sA.forEach(p=>p.draw());
@@ -450,34 +902,40 @@ const kpi=(b,s)=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`;
 ['#a-fs','#a-n','#a-m'].forEach(s=>$(s).addEventListener('input',updA));
 
 /* ---------- AC-DC-AC model ---------- */
-const B={th:0,ld:.8,ph:30,fs:20,d:1,fo:60};const L=60e-6,V1=1000;
+const B={th:0,ld:.8,dir:1,ph:30,fs:20,d:1,fo:60,Pr:60e3,C:2e-3,sat:false};const L=60e-6,V1=1000;
+function solvePh(){const Pmax=V1*V1*B.d/(8*B.fs*1e3*L),P=B.ld*B.Pr;B.sat=P>Pmax*0.98;const r=Math.min(P/Pmax,0.98);B.ph=B.dir*90*(1-Math.sqrt(1-r));B.Pmax=Pmax}
 function dab(){const s=B.ph/360,V2=V1*B.d,Ts=1/(B.fs*1e3),vp=[],vs=[],iL=[];let i=0;
   for(let k=0;k<NT;k++){const t=k/NT;const a=t<.5?V1:-V1,b=frac(t-s)<.5?V2:-V2;vp.push(a);vs.push(b);iL.push(i);i+=(a-b)/L*Ts/NT}
   const m=iL.reduce((x,y)=>x+y,0)/NT;for(let k=0;k<NT;k++)iL[k]-=m;
   const ph=B.ph*Math.PI/180,P=V1*V2*ph*(Math.PI-Math.abs(ph))/(2*Math.PI**2*B.fs*1e3*L);
   const at=x=>iL[Math.floor(frac(x)*NT)%NT];
-  return {vp,vs,iL,P,z1:at(0)<0,z2:at(s)>0}}
-function line(){const v=[],i=[],dc=[],pw=[],fl=[],th=B.th*Math.PI/180,cyc=34,mi=0.85;
+  const z=simE({mod:'SPS',ph:B.ph,d:B.d,fs:B.fs,L:60,a:0,coss:1.5},360);
+  return {vp,vs,iL,P,z1:z.e1.filter(Boolean).length,z2:z.e2.filter(Boolean).length}}
+function line(){const v=[],i=[],dc=[],pw=[],fl=[],th=B.th*Math.PI/180,cyc=34,mi=0.85,Ia=B.ld/Math.cos(th),S=B.ld*B.Pr/Math.cos(th),amp=S/(2*2*Math.PI*60*B.C*V1);B.rip=amp;B.Ia=Ia;
   for(let k=0;k<N;k++){const t=k/(N-1)*2/60,w=2*Math.PI*60*t,ref=mi*Math.sin(2*Math.PI*B.fo*t),tri=1-4*Math.abs(frac(cyc*t*30)-.5);
-    v.push(Math.sin(w));i.push(Math.sign(B.ph)*B.ld*Math.sin(w-th));dc.push(1000-40*B.ld*Math.cos(2*w-th));pw.push(ref>tri?400:-400);fl.push(400*ref)}
+    v.push(Math.sin(w));i.push(B.dir*Ia*Math.sin(w-th));dc.push(V1-B.dir*amp*Math.sin(2*w-th));pw.push(ref>tri?400:-400);fl.push(400*ref)}
   return {v,i,dc,pw,fl}}
-let dB=dab(),lB=line();
+solvePh();let dB=dab(),lB=line();
 const scB=$('#scB');
 const sB=[
- scope(scB,'1 · MV input: voltage and current',[['v<sub>in</sub> (pu)',C1],['i<sub>in</sub> (pu)',C2]],()=>({lo:-1.15,hi:1.15,s:[{y:lB.v,c:C1},{y:lB.i,c:C2}],fs:'two 60 Hz cycles'}),'line'),
- scope(scB,'2 · MV DC link (one cell)',[['V<sub>dc</sub>',C1]],()=>({lo:940,hi:1060,s:[{y:lB.dc,c:C1,w:2.4}],fs:'zoomed 940–1060 V: 120 Hz ripple'}),'line'),
- scope(scB,'3 · DAB bridge voltages',[['v<sub>p</sub> bridge 1',C1],['v<sub>s</sub>′ bridge 2',C2]],()=>({lo:-1350,hi:1350,s:[{y:dB.vp,c:C1,w:2.4},{y:dB.vs,c:C2,w:2.4}],fs:'one switching period, ±1350 V'}),'dab'),
- scope(scB,'4 · Inductor (transformer) current',[['i<sub>L</sub>',C2]],()=>{const m=Math.max(...dB.iL.map(Math.abs))*1.15||1;return {lo:-m,hi:m,s:[{y:dB.iL,c:C2,w:2.4}],fs:`±${m.toFixed(0)} A`}},'dab'),
- scope(scB,'5 · Inverter output (from 800 V DC bus)',[['PWM',C3],['filtered',C1]],()=>({lo:-460,hi:460,s:[{y:lB.pw,c:C3,w:1,o:.55},{y:lB.fl,c:C1,w:2.6}],fs:'±460 V; gridlines every half 60 Hz cycle'}),'line')];
-function updB(){B.th=+$('#b-th').value;B.ld=+$('#b-ld').value;B.ph=+$('#b-ph').value;B.fs=+$('#b-fs').value;B.d=+$('#b-d').value;B.fo=+$('#b-fo').value;
+ scope(scB,'1 · MV input: voltage and current',[['v<sub>in</sub> (pu)',C1],['i<sub>in</sub> (pu of rated real current)',C2]],()=>{const m=Math.max(1.15,B.Ia*1.1);return {lo:-m,hi:m,s:[{y:lB.v,c:C1},{y:lB.i,c:C2}],xr:[0,33.3,'ms'],yu:'pu'}},'line'),
+ scope(scB,'2 · MV DC link (one cell, 2 mF)',[['V<sub>dc</sub>',C1]],()=>{const m=Math.max(50,B.rip*1.4);return {lo:V1-m,hi:V1+m,s:[{y:lB.dc,c:C1,w:2.4}],xr:[0,33.3,'ms'],yu:'V',fs:'zoomed: 120 Hz ripple'}},'line'),
+ scope(scB,'3 · DAB bridge voltages',[['v<sub>p</sub> bridge 1',C1],['v<sub>s</sub>′ bridge 2',C2]],()=>({lo:-1350,hi:1350,s:[{y:dB.vp,c:C1,w:2.4},{y:dB.vs,c:C2,w:2.4}],xr:[0,1000/B.fs,'µs'],yu:'V'}),'dab'),
+ scope(scB,'4 · Inductor (transformer) current',[['i<sub>L</sub>',C2]],()=>{const m=Math.max(...dB.iL.map(Math.abs))*1.15||1;return {lo:-m,hi:m,s:[{y:dB.iL,c:C2,w:2.4}],xr:[0,1000/B.fs,'µs'],yu:'A'}},'dab'),
+ scope(scB,'5 · Inverter output (from 800 V DC bus)',[['PWM',C3],['filtered',C1]],()=>({lo:-460,hi:460,s:[{y:lB.pw,c:C3,w:1,o:.55},{y:lB.fl,c:C1,w:2.6}],xr:[0,33.3,'ms'],yu:'V'}),'line')];
+function updB(){B.th=+$('#b-th').value;B.ld=+$('#b-ld').value;B.fs=+$('#b-fs').value;B.d=+$('#b-d').value;B.fo=+$('#b-fo').value;solvePh();
+  $$('#b-dir button').forEach(b=>{const on=+b.dataset.dir===B.dir;b.classList.toggle('ghost',!on);b.setAttribute('aria-checked',on)});
   $('#b-th-o').textContent=(B.th>0?B.th+'° lag':B.th<0?(-B.th)+'° lead':'0° (PF 1)');$('#b-ld-o').textContent=Math.round(B.ld*100)+' %';
-  $('#b-ph-o').textContent=B.ph+'°';$('#b-fs-o').textContent=B.fs+' kHz';$('#b-d-o').textContent=B.d.toFixed(2);$('#b-fo-o').textContent=B.fo+' Hz';
+  $('#b-fs-o').textContent=B.fs+' kHz';$('#b-d-o').textContent=B.d.toFixed(2);$('#b-fo-o').textContent=B.fo+' Hz';
   dB=dab();lB=line();sB.forEach(p=>p.draw());
-  chainB.set({rev:B.ph<0,stop:B.ph===0});
-  const dir=B.ph>0?'MV → LV':B.ph<0?'LV → MV':'none';
-  $('#roB').innerHTML=kpi(Math.abs(dB.P/1e3).toFixed(1)+' kW','DAB power per cell')+kpi(dir,'power flow')+kpi(Math.cos(B.th*Math.PI/180).toFixed(3),'input power factor')
-   +kpi((dB.z1?'yes':'no')+' / '+(dB.z2?'yes':'no'),'ZVS bridge 1 / bridge 2')+kpi(B.fo+' Hz','output frequency');}
-['#b-th','#b-ld','#b-ph','#b-fs','#b-d','#b-fo'].forEach(s=>$(s).addEventListener('input',updB));
+  chainB.set({rev:B.dir<0,stop:false});
+  const Pc=B.ld*B.Pr,hold=B.C*(V1**2-(0.9*V1)**2)/(2*Pc)*1e3;
+  $('#roB').innerHTML=kpi(Math.abs(dB.P/1e3).toFixed(1)+' kW','DAB power per cell ('+(B.dir>0?'MV → LV':'LV → MV')+')')+kpi(B.ph.toFixed(1)+'°'+(B.sat?' (limit!)':''),'phase shift set by controller')
+   +kpi(Math.cos(B.th*Math.PI/180).toFixed(3),'input power factor')+kpi('±'+B.rip.toFixed(0)+' V','cell DC-link ripple')+kpi(hold.toFixed(1)+' ms','cell hold-up to −10 % with no input')
+   +kpi(dB.z1+'/4 · '+dB.z2+'/4','ZVS transitions, bridge 1 · 2')+kpi(B.fo+' Hz','output frequency');
+  $('#roB-w').textContent=B.sat?`This load needs more than the DAB can carry at ${B.fs} kHz with L = 60 µH (max ${(B.Pmax/1e3).toFixed(0)} kW at φ = 90°). Lower the switching frequency or reduce the load.`:'';}
+['#b-th','#b-ld','#b-fs','#b-d','#b-fo'].forEach(s=>$(s).addEventListener('input',updB));
+$('#b-dir').addEventListener('click',e=>{const b=e.target.closest('button[data-dir]');if(b){B.dir=+b.dataset.dir;updB()}});
 
 /* ---------- schematics ---------- */
 function sw(x,y,lab,id){return `<g id="${id}"><rect x="${x-15}" y="${y}" width="30" height="40" rx="4" stroke="var(--ink)" stroke-width="1.4"/><text x="${x}" y="${y+25}" text-anchor="middle" font-size="12.5" font-weight="600">${lab}</text></g>`}
@@ -524,7 +982,7 @@ function drawF(){const W=svgF.clientWidth,H=svgF.clientHeight;if(!W)return;const
   svgF.innerHTML=h;
   const mat=f<400?'silicon steel':f<20000?'amorphous / nanocrystalline':'ferrite';
   $('#f-f-o').textContent=f<1000?f.toFixed(0)+' Hz':(f/1000).toFixed(1)+' kHz';
-  $('#roF').innerHTML=kpi(r>=1?'×'+r.toFixed(2):'1 / '+(1/r).toFixed(0),'ideal core area vs 60 Hz')+kpi(mat,'typical core material');}
+  $('#roF').innerHTML=kpi(r>=1?'×'+r.toFixed(2):'1 / '+(1/r).toFixed(0),'ideal core area vs 60 Hz')+kpi(mat,'typical core material (rough guide; ranges overlap)');}
 const roF=new ResizeObserver(drawF);roF.observe(svgF);$('#f-f').addEventListener('input',drawF);
 
 /* ---------- comparison ---------- */
@@ -533,22 +991,25 @@ const rows=[['Conversion stages','None (passive)','2 (AC→HF→AC)','3 (AC→DC
 ['DC port (PV, storage, EV)','No','No','Yes — LVDC and MVDC'],
 ['Output voltage regulation','Tap changer only','Yes (PWM duty)','Yes, fast and full'],
 ['Input power factor control','No','Limited','Yes'],
-['Ride-through of MV sags','No','No','Short sags, via DC links'],
+['Ride-through of MV sags','No (output sags with input)','No (passes through)','Moderate sags, by drawing more input current within rating; long or deep sags need storage'],
+['Fault current to LV faults','≈ 1/Z: about 17× rated at 5.75 % Z','Limited to ≈1.5–2× rated','Limited to ≈1.5–2× rated'],
+['Impulse withstand (BIL)','Built in: 95 kV for the 15 kV class','Each cell’s HF transformer must meet it','Each cell’s HF transformer must meet it'],
 ['Frequency change','No','Not in simple form','Yes'],
-['Full-load efficiency','≈98.5–99.5 %','≈97–98.5 %','≈95–98 %'],
+['Efficiency','DOE minimum ≈98.6–99.5 % at 50 % load, depending on kVA [a]','Prototype-dependent; fewest stages','Published MV prototypes ≈97.5–97.6 % peak for the whole chain [b, c]; DC-DC stage alone up to 99.0 % [d]'],
 ['Bulk DC capacitors','None','None','Required']];
 $('#cmp').innerHTML=rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('');
 
 /* ---------- quizzes ---------- */
 const QA=[['Why does the direct AC→AC converter need bidirectional switches?',['They switch faster than normal MOSFETs','The voltage across each switch reverses every half line cycle','They remove the need for a transformer','They store energy between cycles'],1,'With no DC link, the switches see the raw AC line, so they must block voltage and carry current in both directions.'],
-['Raising the transformer frequency from 60 Hz to 20 kHz mainly…',['raises the voltage rating','shrinks the required core cross-section','eliminates the need for isolation','increases flux density'],1,'From V = 4.44·f·N·A·B, area A scales with 1/f for the same V, N and B.'],
+['Raising the transformer frequency from 60 Hz to 20 kHz mainly…',['raises the voltage rating','shrinks the required core cross-section','eliminates the need for isolation','increases flux density'],1,'From V = 4.44·f·N·A·B (sine) or V = 4·f·N·A·B (square wave), area A scales with 1/f for the same V, N and B.'],
 ['A 20 % voltage sag hits the MV side. What does a direct AC→AC SST output do?',['Stays at 240 V by drawing on its DC link','Also sags, unless the duty cycle has headroom to compensate','Shuts down instantly','Doubles its frequency'],1,'There is no stored energy. PWM can boost back only if the duty was below 100 % before the sag.']];
 const QB=[['In a dual active bridge, what sets the direction of power flow?',['The duty cycle of bridge 1','The sign of the phase shift between the two bridges','The turns ratio','The DC-link capacitor size'],1,'Whichever bridge leads sends power to the one that lags.'],
 ['At what phase shift does a DAB deliver its maximum power?',['0°','45°','90°','180°'],2,'φ(π − |φ|) peaks at φ = π/2. Real designs run well below that to limit circulating current.'],
 ['Why are MV SSTs usually built from many stacked cells?',['To raise the switching frequency','Semiconductor voltage ratings are far below the MV peak voltage','To avoid needing a transformer','To make the DC link AC'],1,'Series cells share the MV voltage; their LV outputs are paralleled (input-series, output-parallel).'],
 ['Which capability does the three-stage SST have that the direct AC→AC version lacks?',['Galvanic isolation','A DC port for batteries, solar or EV chargers','High-frequency operation','Voltage step-down'],1,'The LVDC bus between the DAB and the inverter is directly usable.']];
-function quiz(host,Q){host.innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="${host.id}-fb${i}" aria-live="polite"></div></div>`).join('');
-  host.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const q=Q[+b.dataset.q],ok=+b.dataset.j===q[2];
+function quiz(host,Q){host.innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="${host.id}-fb${i}" aria-live="polite"></div></div>`).join('')+'<p class="score" aria-live="polite"></p>';
+  const got={},sc=host.querySelector('.score'),updS=()=>{const k=Object.keys(got).length,r=Object.values(got).filter(Boolean).length;sc.textContent=`Score: ${r} of ${k} answered correctly on the first try`+(k<Q.length?` · ${Q.length-k} to go`:' · done')};
+  host.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const q=Q[+b.dataset.q],ok=+b.dataset.j===q[2];if(!(b.dataset.q in got)){got[b.dataset.q]=ok;updS()}
     b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');
     $('#'+host.id+'-fb'+b.dataset.q).textContent=(ok?'Correct. ':'Not quite. ')+q[3]})}
 quiz($('#qA'),QA);quiz($('#qB'),QB);
@@ -560,7 +1021,7 @@ btns.forEach(b=>b.addEventListener('click',()=>{play=!play;setBtn()}));setBtn();
 let prevA='',prevB='',prevE='';
 function frame(ts){const dt=last?Math.min((ts-last)/1000,.1):0;last=ts;if(play)t=frac(t+dt/10);
   const td=frac(t*5);
-  plots.forEach(p=>{if(!p.cur||!p.W)return;const x=(p.kind.startsWith('dab')?td:t)*p.W;p.cur.setAttribute('x1',x);p.cur.setAttribute('x2',x)});
+  plots.forEach(p=>{if(!p.cur||!p.W)return;const x=p.x0+(p.kind.startsWith('dab')?td:t)*p.W;p.cur.setAttribute('x1',x);p.cur.setAttribute('x2',x)});
   if(cur==='ac-ac'){const cyc=cycA(),sq=Math.sin(2*Math.PI*cyc*t)>=0,g=frac(2*cyc*t)<A.m,vin=Math.sin(2*Math.PI*t)*7.2*Math.SQRT2;
     const p=sq?['S1','S4']:['S2','S3'],q=!g?['S5','S7']:sq?['S5','S8']:['S6','S7'];const key=p+q;
     if(key!==prevA){prevA=key;const r=$('#schA');light(r,['S1','S2','S3','S4'],p);light(r,['S5','S6','S7','S8'],q);
@@ -579,30 +1040,32 @@ function frame(ts){const dt=last?Math.min((ts-last)/1000,.1):0;last=ts;if(play)t
 /* ---------- devices tab ---------- */
 const VLL=[4.16,13.8,25,34.5,12.47].sort((a,b)=>a-b);
 const DEV=[{k:1.2,u:.67,ex:'Wolfspeed CAB525F12XM3 (half-bridge, 525 A)'},
- {k:1.7,u:.65,ex:'Wolfspeed CAB320M17XM3, CAB500M17HM3 (half-bridges)'},
+ {k:1.7,u:.6,ex:'Wolfspeed CAB320M17XM3, CAB500M17HM3 (half-bridges)'},
  {k:3.3,u:.6,ex:'Wolfspeed HAB900C33LM4 (half-bridge), IBB020A33GM4 (full-bridge); Microchip MSCSM330AM07CD3NG, MSCSM330DUM07CD3NG (common-source, for AC→AC); Infineon FF2000UXTR33T2M1; Si IGBT: Infineon FF450R33T3E3'},
  {k:4.5,u:.6,ex:'Mostly Si IGBTs and press-pack devices; few SiC options'},
- {k:6.5,u:.55,ex:'Si IGBT: Infineon FZ1000R65KE4; SiC at 6.5 kV mostly research'},
- {k:10,u:.65,ex:'Wolfspeed CMP3-10000-0300A (10 kV bare die); XHV-6 / XHV-9 modules in research SSTs'}];
-const D={v:13.8,k:2,u:.6,r:1,p:1};
-const cellsFor=(v,dev,u,r)=>{const pk=v*1e3/Math.sqrt(3)*Math.SQRT2*1.1,vdc=dev.k*1e3*u;const n=Math.ceil(pk/vdc);return {pk,vdc,n,t:n+r}};
+ {k:6.5,u:.55,ex:'SiC: GeneSiC G2R300MT65-CAL bare die; NoMIS Power 6.5 kV MOSFET sampling in 2026, production scheduled Q4 2026; Si IGBT: Infineon FZ1000R65KE4'},
+ {k:10,u:.65,ex:'Wolfspeed CPM3-10000-0300A (10 kV bare die, launched March 2026); XHV-6 / XHV-9 modules in research SSTs'}];
+const D={v:12.47,k:1,u:.6,r:1,p:2,h:false};
+const BIL=v=>v<=5?60:v<=15?95:v<=25?125:150;
+const cellsFor=(v,dev,u,r,h)=>{const pf=v*1e3/Math.sqrt(3)*Math.SQRT2*1.1,pk=pf*(h?Math.sqrt(3)/2:1),vdc=dev.k*1e3*u;const n=Math.ceil(pk/vdc-1e-9);return {pf,pk,vdc,n,t:n+r}};
 let cD=null;
 const fmtV=v=>v>=1000?(v/1000).toFixed(2)+' kV':v.toFixed(0)+' V';
 function updD(){D.v=VLL[+$('#d-v').value];const ki=+$('#d-k').value;if(ki!==D.k){D.k=ki;$('#d-u').value=DEV[ki].u}
-  D.u=+$('#d-u').value;D.r=+$('#d-r').value;D.p=+$('#d-p').value;const dev=DEV[D.k];
+  D.u=+$('#d-u').value;D.r=+$('#d-r').value;D.p=+$('#d-p').value;D.h=$('#d-h').checked;const dev=DEV[D.k];
   $('#d-v-o').textContent=D.v+' kV';$('#d-k-o').textContent=dev.k+' kV';$('#d-u-o').textContent=Math.round(D.u*100)+' %';$('#d-r-o').textContent='+'+D.r;$('#d-p-o').textContent=D.p+' MVA';
-  cD=cellsFor(D.v,dev,D.u,D.r);const sw=3*cD.t*8,lv=3*cD.t*4,run=cD.pk/(cD.t*1e3/1)/ (cD.vdc/1000);
+  cD=cellsFor(D.v,dev,D.u,D.r,D.h);const sw=3*cD.t*8,lv=3*cD.t*4,run=cD.pk/(cD.t*1e3/1)/ (cD.vdc/1000);
   $('#roD').innerHTML=kpi(cD.t+'','cells per phase ('+cD.n+' + '+D.r+' spare)')+kpi(fmtV(cD.vdc),'DC link per cell')+kpi(3*cD.t+'','cells in total')
    +kpi((D.p*1000/(3*cD.t)).toFixed(0)+' kW','power per cell')+kpi(sw+' + '+lv,'MV-side + LV-side switches')+kpi(2*cD.t+1+'','voltage levels per phase');
   $('#infoD').innerHTML=`<h3>The arithmetic</h3><ul>
-  <li>Phase peak = ${D.v} kV ÷ √3 × √2 = ${fmtV(cD.pk/1.1)}; plus 10 % grid tolerance = <b>${fmtV(cD.pk)}</b>.</li>
+  <li>Phase peak = ${D.v} kV ÷ √3 × √2 = ${fmtV(cD.pf/1.1)}; plus 10 % grid tolerance = <b>${fmtV(cD.pf)}</b>.</li>
+  ${D.h?`<li>Third-harmonic injection (1/6 of the fundamental, cancelled line-to-line) cuts the peak each stack must make to 0.866× = <b>${fmtV(cD.pk)}</b>.</li>`:''}
   <li>Each cell runs its DC link at ${Math.round(D.u*100)} % of the ${dev.k} kV rating = <b>${fmtV(cD.vdc)}</b>. That is the most any of its devices has to block.</li>
   <li>${fmtV(cD.pk)} ÷ ${fmtV(cD.vdc)} → <b>${cD.n}</b> cells, plus ${D.r} spare = <b>${cD.t}</b> per phase.</li>
   <li>With all ${cD.t} cells in service, each holds about ${fmtV(cD.pk/cD.t)} at the peak, below its ${fmtV(cD.vdc)} link.</li>
-  <li>Every cell’s HF transformer still has to insulate its LV winding for the full ${(D.v/Math.sqrt(3)).toFixed(1)} kV phase-to-ground voltage, plus impulse (BIL) levels.</li></ul>`;
-  $('#devT').innerHTML=DEV.map((d,i)=>{const c=cellsFor(D.v,d,d.u,D.r);return `<tr${i===D.k?' style="background:var(--pale)"':''}><td><b>${d.k} kV</b></td><td>≈${fmtV(d.k*1e3*d.u)}</td><td>${c.t}</td><td>${d.ex}</td></tr>`}).join('');
+  <li>Every cell’s HF transformer insulates its LV winding (on the shared, usually grounded LV bus) from its MV winding. The top cell sits near the full ${(D.v/Math.sqrt(3)).toFixed(1)} kV phase voltage, and most designs make all cells identical. The barrier must also pass the class impulse test: <b>${BIL(D.v)} kV BIL</b> for this voltage class (IEEE C57.12.00 standard level), unless surge arresters and coordination allow less.</li></ul>`;
+  $('#devT').innerHTML=DEV.map((d,i)=>{const c=cellsFor(D.v,d,d.u,D.r,D.h);return `<tr${i===D.k?' style="background:var(--pale)"':''}><td><b>${d.k} kV</b></td><td>≈${fmtV(d.k*1e3*d.u)}</td><td>${c.t}</td><td>${d.ex}</td></tr>`}).join('');
   drawStack();sD.draw();}
-['#d-v','#d-k','#d-u','#d-r','#d-p'].forEach(s=>$(s).addEventListener('input',updD));
+['#d-v','#d-k','#d-u','#d-r','#d-p'].forEach(s=>$(s).addEventListener('input',updD));$('#d-h').addEventListener('change',updD);
 const elS=$('#stackD'),svS=elS.querySelector('svg');
 function drawStack(){const W=elS.clientWidth;if(!W||!cD)return;const n=cD.t;
   let rows=[];if(n<=7)for(let i=1;i<=n;i++)rows.push(i);else rows=[1,2,3,0,n-1,n];
@@ -623,9 +1086,9 @@ function drawStack(){const W=elS.clientWidth;if(!W||!cD)return;const n=cD.t;
   h+=`<text x="${x0+cw/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mut)">MV side: series (voltages add)</text>`;
   svS.setAttribute('height',H);svS.setAttribute('viewBox',`0 0 ${W} ${H}`);svS.innerHTML=h}
 const roS=new ResizeObserver(drawStack);roS.observe(elS);
-const sD=scope($('#scD'),'Phase voltage built from cell levels',[['reference',C3],['cell staircase',C1]],()=>{const ref=[],st=[],pk=cD.pk/1.1;
-  for(let i=0;i<N;i++){const r=pk*Math.sin(2*Math.PI*i/(N-1));ref.push(r/1e3);st.push(Math.max(-cD.t,Math.min(cD.t,Math.round(r/cD.vdc)))*cD.vdc/1e3)}
-  const f=cD.t*cD.vdc/1e3*1.05;return {lo:-f,hi:f,s:[{y:ref,c:C3,w:1.5},{y:st,c:C1,w:2.4}],fs:`±${f.toFixed(1)} kV, ${2*cD.t+1} levels available`}},'line');
+const sD=scope($('#scD'),'Stack voltage built from cell levels',[['fundamental',C3],['stack reference',C2],['cell staircase',C1]],()=>{const ref=[],lg=[],st=[],pk=cD.pf/1.1;
+  for(let i=0;i<N;i++){const th=2*Math.PI*i/(N-1),r=pk*Math.sin(th),g=pk*(Math.sin(th)+(D.h?Math.sin(3*th)/6:0));ref.push(r/1e3);lg.push(g/1e3);st.push(Math.max(-cD.t,Math.min(cD.t,Math.round(g/cD.vdc)))*cD.vdc/1e3)}
+  const f=Math.max(cD.t*cD.vdc,pk)/1e3*1.05;return {lo:-f,hi:f,s:[{y:ref,c:C3,w:1.5},{y:lg,c:C2,w:1.2,o:.8},{y:st,c:C1,w:2.4}],xr:[0,16.7,'ms'],yu:'kV',fs:`${2*cD.t+1} levels available`}},'line');
 $('#altD').innerHTML=[
 ['Cascaded H-bridge cells, input-series output-parallel (ISOP)','Each cell holds one DC link; n cells share the phase voltage','The most common MV→LV SST; modular, with spare cells for redundancy','Many isolated transformers, each insulated for full MV; many gate drivers and sensors'],
 ['Modular multilevel converter (MMC)','Arms of half-bridge submodules, each with its own capacitor, build an MVDC link','SSTs with an MVDC port, or large ratings','Large submodule capacitance; needs a separate isolated DC-DC stage'],
@@ -640,23 +1103,23 @@ quiz($('#qD'),[
 updD();
 
 /* ---------- DAB detail tab ---------- */
-const NT2=720,E={mod:'SPS',ph:30,d:1,fs:20,L:60,a:.2};let dE=null;
-const MODS={SPS:'Single phase shift: one variable, φ. Both bridges make full square waves.',EPS:'Extended phase shift: bridge 1 also gets an inner shift that adds a zero-voltage interval to v_p.',DPS:'Dual phase shift: both bridges get the same inner shift (Bai & Mi [5]).'};
+const NT2=720,E={mod:'SPS',ph:30,d:1,fs:20,L:60,a:.2,coss:1.5};let dE=null;
+const MODS={SPS:'Single phase shift: one variable, φ. Both bridges make full square waves.',EPS:'Extended phase shift: the higher-voltage bridge gets an inner shift (a zero-voltage interval), which cuts the mismatch current. Here that is bridge 1 when d < 1 and bridge 2 when d > 1.',DPS:'Dual phase shift: both bridges get the same inner shift (Bai & Mi [5]).'};
 $('#modE').innerHTML=Object.keys(MODS).map(m=>`<button class="btn ghost" role="radio" data-m="${m}">${m}</button>`).join('');
-function simE(o,n){n=n||NT2;const V1=1000,V2=V1*o.d,Ts=1/(o.fs*1e3),L=o.L*1e-6,s=o.ph/360;
-  const al=o.mod==='SPS'?0:o.a,be=o.mod==='DPS'?o.a:0,da=al/2,db=be/2;
+function simE(o,n){n=n||NT2;const V1=1000,V2=V1*o.d,Ts=1/(o.fs*1e3),L=o.L*1e-6;
+  const al=o.mod==='DPS'||(o.mod==='EPS'&&o.d<=1)?o.a:0,be=o.mod==='DPS'||(o.mod==='EPS'&&o.d>1)?o.a:0,da=al/2,db=be/2,s=o.ph/360+(da-db)/2;
   const hi=x=>frac(x)<.5;const vp=new Array(n),vs=new Array(n),iL=new Array(n),lg=new Array(n);let i=0;
   for(let k=0;k<n;k++){const t=k/n,A=hi(t),B=hi(t-.5-da),C=hi(t-s),D=hi(t-s-.5-db);
     vp[k]=V1*(A-B);vs[k]=V2*(C-D);lg[k]=[A,B,C,D];iL[k]=i;i+=(vp[k]-vs[k])/L*Ts/n}
   let m=0;for(const x of iL)m+=x;m/=n;let P=0,r=0,pk=0;for(let k=0;k<n;k++){iL[k]-=m;P+=vp[k]*iL[k];r+=iL[k]**2;pk=Math.max(pk,Math.abs(iL[k]))}
-  P/=n;r=Math.sqrt(r/n);const at=x=>iL[Math.floor(frac(x)*n+1e-9)%n],th=1;
-  const e1=[[0,-1],[.5,1],[.5+da,1],[da,-1]].map(([x,sg])=>at(x)*sg>th),e2=[[s,1],[s+.5,-1],[s+.5+db,-1],[s+db,1]].map(([x,sg])=>at(x)*sg>th);
-  return {vp,vs,iL,lg,P,r,pk,e1,e2,al,be,vL:vp.map((v,k)=>v-vs[k])}}
+  P/=n;r=Math.sqrt(r/n);const at=x=>iL[Math.floor(frac(x)*n+1e-9)%n],k2=Math.sqrt(2*(o.coss||1.5)*1e-9/L),th1=V1*k2,th2=V2*k2;
+  const e1=[[0,-1],[.5,1],[.5+da,1],[da,-1]].map(([x,sg])=>at(x)*sg>=th1),e2=[[s,1],[s+.5,-1],[s+.5+db,-1],[s+db,1]].map(([x,sg])=>at(x)*sg>=th2);
+  return {vp,vs,iL,lg,P,r,pk,e1,e2,al,be,th1,vL:vp.map((v,k)=>v-vs[k])}}
 const scE=$('#scE');
 const sE=[
- scope(scE,'Bridge voltages',[['v<sub>p</sub> bridge 1',C1],['v<sub>s</sub>′ bridge 2 (referred)',C2]],()=>{const f=1000*Math.max(1,E.d)*1.2;return {lo:-f,hi:f,s:[{y:dE.vp,c:C1,w:2.4},{y:dE.vs,c:C2,w:2.4}],fs:'one period, ±'+f.toFixed(0)+' V'}},'dab2'),
- scope(scE,'Voltage across L',[['v<sub>L</sub> = v<sub>p</sub> − v<sub>s</sub>′',C3]],()=>{const f=1000*(1+Math.max(1,E.d))*1.1;return {lo:-f,hi:f,s:[{y:dE.vL,c:'var(--ink)',w:2}],fs:'±'+f.toFixed(0)+' V'}},'dab2'),
- scope(scE,'Inductor current',[['i<sub>L</sub>',C2]],()=>{const m=dE.pk*1.15||1;return {lo:-m,hi:m,s:[{y:dE.iL,c:C2,w:2.4}],fs:'±'+m.toFixed(0)+' A'}},'dab2')];
+ scope(scE,'Bridge voltages',[['v<sub>p</sub> bridge 1',C1],['v<sub>s</sub>′ bridge 2 (referred)',C2]],()=>{const f=1000*Math.max(1,E.d)*1.2;return {lo:-f,hi:f,s:[{y:dE.vp,c:C1,w:2.4},{y:dE.vs,c:C2,w:2.4}],xr:[0,1000/E.fs,'µs'],yu:'V'}},'dab2'),
+ scope(scE,'Voltage across L',[['v<sub>L</sub> = v<sub>p</sub> − v<sub>s</sub>′',C3]],()=>{const f=1000*(1+Math.max(1,E.d))*1.1;return {lo:-f,hi:f,s:[{y:dE.vL,c:'var(--ink)',w:2}],xr:[0,1000/E.fs,'µs'],yu:'V'}},'dab2'),
+ scope(scE,'Inductor current',[['i<sub>L</sub>',C2]],()=>{const m=dE.pk*1.15||1;return {lo:-m,hi:m,s:[{y:dE.iL,c:C2,w:2.4},{y:dE.iL.map(()=>dE.th1),c:C3,w:1,o:.6},{y:dE.iL.map(()=>-dE.th1),c:C3,w:1,o:.6}],xr:[0,1000/E.fs,'µs'],yu:'A',fs:'grey lines: ± minimum ZVS current'}},'dab2')];
 const pcE=$('#pcE').querySelector('svg'),zmE=$('#zmE').querySelector('svg');
 function drawPC(){const W=pcE.clientWidth,H=pcE.clientHeight;if(!W||!dE)return;const pts=[];
   for(let p=-90;p<=90;p+=3)pts.push([p,simE({...E,ph:p},360).P/1e3]);const m=Math.max(...pts.map(q=>Math.abs(q[1])),1)*1.15;
@@ -679,7 +1142,7 @@ let zT=0;const zSched=()=>{clearTimeout(zT);zT=setTimeout(drawZM,60)};
 new ResizeObserver(drawPC).observe(pcE);new ResizeObserver(zSched).observe(zmE);
 const phE=$('#phE').querySelector('svg');
 function drawPh(){const W=phE.clientWidth,H=phE.clientHeight;if(!W||!dE)return;
-  const a1=Math.cos(Math.PI*dE.al/2),a2=E.d*Math.cos(Math.PI*dE.be/2),th=-(2*Math.PI*E.ph/360+Math.PI*dE.be/2)+Math.PI*dE.al/2;
+  const a1=Math.cos(Math.PI*dE.al/2),a2=E.d*Math.cos(Math.PI*dE.be/2),th=-2*Math.PI*E.ph/360;
   const R=Math.min(W*0.62,H*0.5)/Math.max(a1,a2,0.01),ox=W*0.14,oy=H*0.45;
   const P1=[a1*R,0],P2=[a2*R*Math.cos(th),a2*R*Math.sin(th)],VL=[P1[0]-P2[0],P1[1]-P2[1]],I=[VL[1],-VL[0]];
   const sc=Math.hypot(...VL)>1?1.6:0,pt=(x,y)=>`${(ox+x).toFixed(1)} ${(oy-y).toFixed(1)}`;
@@ -692,7 +1155,7 @@ function drawPh(){const W=phE.clientWidth,H=phE.clientHeight;if(!W||!dE)return;
   phE.innerHTML=h}
 new ResizeObserver(drawPh).observe(phE);
 $('#schE').innerHTML=schem({id:'xc',src:'dc',out:'dc',p:['S1','S2','S3','S4'],q:['Q1','Q2','Q3','Q4'],ltxt:'L',b1:'Bridge 1 (legs A, B)',b2:'Bridge 2 (legs C, D)'});
-function updE(){E.ph=+$('#e-ph').value;E.d=+$('#e-d').value;E.fs=+$('#e-fs').value;E.L=+$('#e-L').value;E.a=+$('#e-a').value;
+function updE(){E.ph=+$('#e-ph').value;E.d=+$('#e-d').value;E.fs=+$('#e-fs').value;E.L=+$('#e-L').value;E.a=+$('#e-a').value;E.coss=+$('#e-c').value;$('#e-c-o').textContent=E.coss.toFixed(1)+' nF';
   $('#e-ph-o').textContent=E.ph+'°';$('#e-d-o').textContent=E.d.toFixed(2)+'  (V₂ = '+(800*E.d).toFixed(0)+' V)';$('#e-fs-o').textContent=E.fs+' kHz';$('#e-L-o').textContent=E.L+' µH';$('#e-a-o').textContent=Math.round(E.a*100)+' % of half-period';
   $('#e-a-w').hidden=E.mod==='SPS';$('#modTxt').textContent=MODS[E.mod];
   $$('#modE button').forEach(b=>{const on=b.dataset.m===E.mod;b.classList.toggle('ghost',!on);b.setAttribute('aria-checked',on)});
@@ -700,15 +1163,19 @@ function updE(){E.ph=+$('#e-ph').value;E.d=+$('#e-d').value;E.fs=+$('#e-fs').val
   const vrms=1000*Math.sqrt(1-dE.al),pf=Math.abs(dE.P)/(vrms*dE.r||1),z1=dE.e1.filter(Boolean).length,z2=dE.e2.filter(Boolean).length;
   const ph=E.ph*Math.PI/180,Psps=1000*1000*E.d*ph*(Math.PI-Math.abs(ph))/(2*Math.PI**2*E.fs*1e3*E.L*1e-6);
   $('#roE').innerHTML=kpi((dE.P/1e3).toFixed(1)+' kW','power, + = bridge 1 → 2')+(E.mod==='SPS'?kpi((Psps/1e3).toFixed(1)+' kW','closed-form SPS check'):'')+kpi(dE.pk.toFixed(0)+' A','peak current')+kpi(dE.r.toFixed(0)+' A','RMS current')
-   +kpi(pf.toFixed(2),'link power factor P / (V<sub>p,rms</sub>·I<sub>rms</sub>)')+kpi(z1+' / 4','ZVS transitions, bridge 1')+kpi(z2+' / 4','ZVS transitions, bridge 2');}
-['#e-ph','#e-d','#e-fs','#e-L','#e-a'].forEach(s=>$(s).addEventListener('input',updE));
+   +kpi(pf.toFixed(2),'link power factor P / (V<sub>p,rms</sub>·I<sub>rms</sub>)')+kpi(z1+' / 4','ZVS transitions, bridge 1')+kpi(z2+' / 4','ZVS transitions, bridge 2')+kpi(dE.th1.toFixed(1)+' A','min. current for ZVS at 1 kV');}
+['#e-ph','#e-d','#e-fs','#e-L','#e-a','#e-c'].forEach(s=>$(s).addEventListener('input',updE));
+const PRE={rated:{ph:30,d:1,mod:'SPS'},light:{ph:8,d:1.25,mod:'SPS'},rev:{ph:-30,d:1,mod:'SPS'},eps:{ph:10,d:1.25,mod:'EPS',a:.25}};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-pre]');if(!b)return;const p=PRE[b.dataset.pre];$('#e-ph').value=p.ph;$('#e-d').value=p.d;if(p.a!=null)$('#e-a').value=p.a;E.mod=p.mod;updE();syncNums()});
 $('#modE').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){E.mod=b.dataset.m;updE()}});
 $('#eqE').innerHTML=[
 ['Power','P = V₁·V₂′·φ(π − |φ|) / (π·ω·L)','Peaks at φ = ±90°: P<sub>max</sub> = V₁·V₂′ / (8·f<sub>s</sub>·L)'],
-['Current at bridge-1 edge','i(0) = −V₁·[π − d(π − 2|φ|)] / (2ωL)','Must be negative for bridge 1 to turn on at zero voltage'],
-['Current at bridge-2 edge','i(φ) = V₁·[d·π − π + 2|φ|] / (2ωL)','Must be positive for bridge 2 to turn on at zero voltage'],
-['ZVS boundaries','1 − 2|φ|/π < d < π / (π − 2|φ|)','With d = 1 every φ ≠ 0 is soft-switched; away from d = 1, light load loses ZVS'],
-['Sizing L','L ≤ V₁·V₂′·φ<sub>r</sub>(π − φ<sub>r</sub>) / (π·ω·P<sub>rated</sub>)','Choose a rated φ<sub>r</sub> (often 20–45°) to keep headroom and limit circulating current'],
+['Current at bridge-1 edge (φ ≥ 0)','i(0) = −V₁·[π − d(π − 2φ)] / (2ωL)','Must be negative, and large enough to swing C<sub>oss</sub>, for bridge 1 to turn on at zero voltage'],
+['Current at bridge-2 edge (φ ≥ 0)','i(φ) = V₁·[d·π − π + 2φ] / (2ωL)','Must be positive, and large enough, for bridge 2 to turn on at zero voltage'],
+['ZVS boundaries (φ ≥ 0)','1 − 2φ/π < d < π / (π − 2φ)','Sign condition only. With d = 1 every φ > 0 qualifies; away from d = 1, light load loses ZVS. The energy condition narrows this further.'],
+['Reverse flow (φ < 0)','Swap the bridges: use |φ| and replace d by 1/d','Bridge 2 now leads, so the two edge formulas trade places'],
+['ZVS energy condition','½·L·i² ≥ C<sub>oss,eq</sub>·V²  ⇒  |i| ≥ V·√(2C<sub>oss,eq</sub>/L)','Two switch capacitances per leg must be swapped within the dead time'],
+['Sizing L','L ≤ V₁·V₂′·φ<sub>r</sub>(π − φ<sub>r</sub>) / (π·ω·P<sub>rated</sub>)','Design choice: pick a rated φ<sub>r</sub> well below 90° for control headroom and lower circulating current. The three-stage tab’s example cell runs at about 31° at full load.'],
 ['Small-signal plant','∂P/∂φ = V₁·V₂′(π − 2|φ|) / (π·ω·L)','Gain falls to zero at 90°, so the controller limits |φ| below it']
 ].map(r=>`<tr><td><b>${r[0]}</b></td><td style="font-family:'Space Grotesk',sans-serif">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 $('#mdE').innerHTML=[
@@ -746,6 +1213,390 @@ const REF=[
 ['P. Purgat, S. Bandyopadhyay, Z. Qin, P. Bauer, “Zero voltage switching criteria of triple active bridge converter,” <i>IEEE Trans. Power Electronics</i>, vol. 36, no. 5, pp. 5425–5439, 2021.','https://doi.org/10.1109/TPEL.2020.3027785']];
 $('#refE').innerHTML=REF.map(r=>`<li style="margin:.5em 0">${r[0]}${r[1]?` <a href="${r[1]}" style="color:var(--cob);overflow-wrap:anywhere">${r[1].replace('https://','')}</a>`:''}</li>`).join('');
 updE();
+
+/* ---------- GRID tab ---------- */
+function bx(x,y,w,h,l1,l2,c){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="var(--card)" stroke="${c||'var(--ink)'}" stroke-width="1.5"/><text x="${x+10}" y="${y+(l2?22:h/2+5)}" font-size="13" font-weight="600" fill="var(--ink)">${l1}</text>${l2?`<text x="${x+10}" y="${y+40}" font-size="12" fill="var(--mut)">${l2}</text>`:''}`}
+function arw(x1,y1,x2,y2,lab,c){c=c||'var(--cob)';const a=Math.atan2(y2-y1,x2-x1),h=9;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2"/><path d="M${x2} ${y2}L${x2-h*Math.cos(a-.4)} ${y2-h*Math.sin(a-.4)}L${x2-h*Math.cos(a+.4)} ${y2-h*Math.sin(a+.4)}Z" fill="${c}"/>${lab?`<text x="${(x1+x2)/2+(x1===x2?8:0)}" y="${(y1+y2)/2-(x1===x2?-4:8)}" text-anchor="${x1===x2?'start':'middle'}" font-size="12" fill="${c}" font-weight="600">${lab}</text>`:''}`}
+(function(){let h=`<svg viewBox="0 0 900 330" style="width:100%;display:block" font-family="Inter,sans-serif">`;
+ ['A','B','C'].forEach((ph,k)=>{const x=40+k*160,sx=x+18;
+  h+=`<text x="${sx}" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${ph}</text><circle cx="${sx}" cy="28" r="4" fill="var(--ink)"/>`;
+  const ys=[46,86,126,0,190];let prev=28;
+  ys.forEach((y,i)=>{if(!y){h+=`<text x="${x+55}" y="168" text-anchor="middle" font-size="14" fill="var(--mut)">⋮</text><line x1="${sx}" y1="${156}" x2="${sx}" y2="${190}" stroke="var(--or)" stroke-width="2.5" stroke-dasharray="3 5"/>`;prev=190;return}
+   h+=`<line x1="${sx}" y1="${prev}" x2="${sx}" y2="${y}" stroke="var(--or)" stroke-width="2.5"/><rect x="${x}" y="${y}" width="110" height="30" rx="5" fill="var(--card)" stroke="var(--cob)" stroke-width="1.4"/><text x="${x+34}" y="${y+20}" font-size="12" fill="var(--ink)">cell ${i===4?'n':i+1}</text><circle cx="${x+110}" cy="${y+15}" r="4" fill="var(--cob)"/>`;prev=y+30});
+  h+=`<line x1="${sx}" y1="220" x2="${sx}" y2="250" stroke="var(--or)" stroke-width="2.5"/>`});
+ h+=`<line x1="58" y1="250" x2="378" y2="250" stroke="var(--or)" stroke-width="2.5"/><circle cx="218" cy="250" r="5" fill="var(--ink)"/><text x="218" y="274" text-anchor="middle" font-size="12.5" fill="var(--ink)">Star point N (floating or impedance-grounded)</text>`;
+ h+=`<line x1="571" y1="40" x2="571" y2="250" stroke="var(--cob)" stroke-width="7"/><text x="571" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cob)">LVDC bus (+, −)</text>`;
+ h+=`<text x="571" y="274" text-anchor="middle" font-size="12" fill="var(--mut)">all 3 × n cell outputs</text><text x="571" y="290" text-anchor="middle" font-size="12" fill="var(--mut)">in parallel (wires not drawn)</text>`;
+ h+=`<line x1="575" y1="125" x2="630" y2="125" stroke="var(--ink)" stroke-width="1.6"/><line x1="575" y1="165" x2="630" y2="165" stroke="var(--ink)" stroke-width="1.6"/><rect x="630" y="105" width="120" height="80" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/><text x="690" y="141" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">4-leg</text><text x="690" y="159" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">inverter</text>`;
+ ['a','b','c','n'].forEach((p,i)=>{const y=115+i*20;h+=`<line x1="750" y1="${y}" x2="850" y2="${y}" stroke="var(--ink)" stroke-width="1.6"/><text x="858" y="${y+4}" font-size="13" fill="var(--ink)">${p}</text>`});
+ h+=`<text x="690" y="212" text-anchor="middle" font-size="12" fill="var(--mut)">or a split DC link for 120/240 V</text></svg>`;$('#triG').innerHTML=h;
+ let c=`<svg viewBox="0 0 960 350" style="width:100%;display:block" font-family="Inter,sans-serif">`;
+ [['MV rectifier (each phase stack)',10],['Isolation stage (each cell)',345],['LV inverter',680]].forEach(([t,x])=>c+=`<text x="${x}" y="22" font-size="13.5" font-weight="700" fill="var(--cob)">${t}</text>`);
+ const W=270,H=52;
+ c+=bx(10,40,W,H,'PLL','grid angle θ and frequency')+bx(10,120,W,H,'Grid current loop (PR or dq)','cell duties → sine input current')+bx(10,200,W,H,'DC-voltage loop (sum of cells)','sets i* and the Q set-point')+bx(10,280,W,H,'Cell & phase balancing','per-cell trims, zero-sequence');
+ c+=bx(345,80,W,H,'DAB loop, per cell','φ holds the LVDC bus','var(--cob)')+bx(345,200,W,H,'Alternative: resonant DCX','fixed ratio; LV follows MV');
+ c+=bx(680,40,W,H,'Output voltage loop','LV amplitude and frequency')+bx(680,120,W,H,'Droop / grid-forming','load sharing in parallel')+bx(680,200,W,H,'Current limit','fault ride-through, overload')+bx(680,280,W,H,'Supervisor','start-up, bypass, protection');
+ c+=arw(145,92,145,120)+arw(145,200,145,172,'i*')+arw(145,280,145,252)+arw(280,226,345,118,'')+`<text x="312" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cob)">V_dc,cell</text>`+arw(615,86,680,66,'')+`<text x="647" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cob)">V_LVDC</text>`+arw(680,306,280,306,'set-points, trips','var(--mut)')+`</svg>`;$('#ctlG').innerHTML=c})();
+const G={k:1/6};
+const sG=scope($('#scG'),'One stack’s voltage reference',[['fundamental',C3],['third harmonic',C2],['stack reference (sum)',C1]],()=>{const f=[],t3=[],r=[];for(let i=0;i<N;i++){const th=2*Math.PI*i/(N-1);f.push(Math.sin(th));t3.push(G.k*Math.sin(3*th));r.push(Math.sin(th)+G.k*Math.sin(3*th))}return {lo:-1.25,hi:1.25,s:[{y:f,c:C3,w:1.5},{y:t3,c:C2,w:1.5},{y:r,c:C1,w:2.6}],xr:[0,16.7,'ms'],yu:'pu'}},'line');
+function updG(){G.k=+$('#g-k').value;let pk=0;for(let i=0;i<2000;i++){const th=Math.PI*i/1999;pk=Math.max(pk,Math.abs(Math.sin(th)+G.k*Math.sin(3*th)))}
+ $('#g-k-o').textContent=G.k.toFixed(3)+(Math.abs(G.k-1/6)<0.003?' (≈ 1/6, optimum)':'');sG.draw();
+ const need=12.47e3/Math.sqrt(3)*Math.SQRT2*1.1,n0=Math.ceil(need/1020),n1=Math.ceil(need*pk/1020);
+ $('#roG3').innerHTML=kpi(pk.toFixed(3)+' pu','stack peak (sine alone = 1)')+kpi(((1-pk)*100).toFixed(1)+' %','less peak voltage per stack')+kpi(n0+' → '+n1,'cells per phase, 12.47 kV with ~1 kV cells (no spare)');
+ const Z=+$('#g-z').value,lim=+$('#g-l').value,br=+$('#g-b').value,pkb=+$('#g-p').value,fx=100/Z,need2=br/100*pkb,mx=Math.max(fx,need2)*1.05;
+ $('#g-z-o').textContent=Z+' %';$('#g-l-o').textContent=lim.toFixed(1)+'× rated';$('#g-b-o').textContent=br+' %';$('#g-p-o').textContent=pkb+'× its rating';
+ const row=(l,v,c)=>`<div class="row"><span>${l}</span><div class="trk"><div class="fill" style="width:${Math.min(100,v/mx*100)}%;background:${c}"></div></div><span class="v">${v.toFixed(1)}×</span></div>`;
+ $('#barG').innerHTML=row('Conventional transformer',fx,'var(--cob)')+row('SST (current-limited)',lim,'var(--or)')+row('Needed to trip breaker instantly',need2,'var(--ink)');
+ $('#msgG').textContent=lim>=need2?`The SST can reach this breaker’s instantaneous pickup, so coordination still works. The largest breaker it can trip instantly is ${(lim/pkb*100).toFixed(0)} % of the SST rating.`:`The SST cannot reach this breaker’s instantaneous pickup. The fault would be cleared slowly by the breaker’s thermal element, or by the SST’s own protection. The largest breaker the SST can trip instantly is ${(lim/pkb*100).toFixed(0)} % of its rating. The conventional transformer trips it easily.`}
+['#g-k','#g-z','#g-l','#g-b','#g-p'].forEach(s=>$(s).addEventListener('input',updG));
+$('#proG').innerHTML=[
+['Ride-through, then clear','Hold the current at its limit for a defined time, long enough for the faulted branch’s fuse or breaker to open, then recover with a rate-limited restart. This is proposed for SSTs feeding data-centre DC buses [G3].'],
+['Voltage-based detection','When fault current is too low to tell apart from load, relays can use the voltage collapse and its profile instead [G2].'],
+['Solid-state breakers','Semiconductor breakers open in microseconds, well before the SST must current-limit. This suits LVDC distribution.'],
+['MV feeder coordination','SSTs can feed current into faults on the MV feeder for a while before their self-protection trips, which can upset overcurrent relay coordination [G1].'],
+['Cell failures','A failed cell is bypassed (shorted) by its bypass switch, and the spare cells take up its voltage. The bypass must be fast and must fail safe.'],
+['Surges','MV surge arresters at the terminals, coordinated with the cell insulation (see below), handle lightning and switching surges.']].map(c=>`<div><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+$('#bilG').innerHTML=[['5 kV','2.4–4.16 kV','60 kV'],['8.7 kV','4.8–7.2 kV','75 kV'],['15 kV','7.2–14.4 kV, e.g. 12.47, 13.2, 13.8 kV','95 kV'],['25 kV','19.9–24.9 kV','125 kV (grounded-Y) or 150 kV'],['34.5 kV','34.5 kV','150 kV (grounded-Y) or 200 kV']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('#stdG').innerHTML=[
+['IEEE C57.12.00','General requirements for liquid-immersed distribution and power transformers: the BIL and test levels utilities expect [G4].'],
+['10 CFR 431 (US DOE)','Minimum efficiencies for distribution transformers. The 2024 final rule applies from April 23, 2029 [R1].'],
+['IEEE 519','Harmonic current and voltage limits at the point of common coupling.'],
+['IEEE 1547 / UL 1741','Interconnection and listing for ports that export power, such as solar, storage and V2G.'],
+['IEC 62477-1','Safety of power-electronic converter systems, including insulation coordination for creepage, clearance and solid insulation.'],
+['IEEE C62.11 / C62.22','Surge arresters and their application, which set the protective level the cell insulation must coordinate with.']].map(c=>`<div><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+quiz($('#qG'),[
+['A 5.75 % impedance transformer delivers roughly what bolted fault current on its LV bus (infinite source)?',['2× rated','5.75× rated','17× rated','100× rated'],2,'Fault current ≈ 1/Z per unit = 1/0.0575 ≈ 17×. An SST typically limits near 1.5–2×.'],
+['Why can a star-connected three-phase SST stack add a third harmonic to its reference?',['It reduces switching losses','Third harmonics are in phase in all three phases and cancel line-to-line','It increases the DC-link voltage','It is required by IEEE 519'],1,'Zero-sequence (triplen) components cancel between phases, so the grid never sees them, while each stack’s peak falls to 0.866.'],
+['What lightning-impulse level does a 15 kV-class distribution transformer normally meet?',['30 kV','60 kV','95 kV','350 kV'],2,'95 kV BIL is the standard level for the 15 kV class, and an SST on the same feeder is expected to match it.']]);
+const REFG=[
+['RPI: “PMU-based protection for distribution systems with solid-state transformers” (impact of SSTs on overcurrent relays).','https://sites.ecse.rpi.edu/~vanfrl/documents/publications/journal/J040_PMU_protection_SST.pdf'],
+['D. Wang, A. Emhemed, G. Burt, “An improved voltage-based protection scheme for an LVDC distribution network interfaced by a solid state smart transformer.”','https://core.ac.uk/download/275571643.pdf'],
+['“Current-limiting control for fault ride-through of LLC-based solid-state transformer in data centers,” arXiv 2608.26595 (2026).','https://arxiv.org/pdf/2608.26595'],
+['Eaton, pad-mounted transformer consulting application guide: standard BIL levels by kV class (IEEE C57.12.00).','https://eaton.com/content/dam/eaton/products/design-guides---consultant-audience/canada/cag/eaton-pad-mounted-transformers-consulting-application-guide-tb01909001e-tab-17-ca08104001e-ca.pdf'],
+['L. Zheng et al., “7.2 kV three-port SiC single-stage current-source solid-state transformer with 90 kV lightning protection,” IEEE Trans. Power Electronics (Georgia Tech).','https://repository.gatech.edu/server/api/core/bitstreams/f6764adb-e921-4e32-9b8b-312842e9b995/content']];
+$('#refG').innerHTML=REFG.map((r,i)=>`<li style="margin:.5em 0">[G${i+1}] ${r[0]} <a href="${r[1]}" style="color:var(--cob);overflow-wrap:anywhere">${r[1].replace('https://','')}</a></li>`).join('');
+
+/* ---------- REAL tab ---------- */
+const R={};const effR=$('#effR').querySelector('svg');
+const etaS=x=>x/(x+(R.f+R.s*x+R.c*x*x)/100),etaT=x=>x/(x+(R.n+R.l*x*x)/100);
+function drawEff(){const W=effR.clientWidth,H=effR.clientHeight;if(!W||R.f==null)return;const L0=48,R0=12,T0=10,B0=26,pw=W-L0-R0,ph=H-T0-B0;
+ let lo=100;for(let x=.05;x<=1.0001;x+=.01)lo=Math.min(lo,etaS(x)*100,etaT(x)*100);lo=Math.max(80,Math.floor(lo-0.5));const hi=100;
+ const X=x=>L0+(x-.05)/.95*pw,Y=v=>T0+(hi-v)/(hi-lo)*ph;let h='';
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;h+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v.toFixed(1)}${k===4?' %':''}</text>`}
+ [.05,.25,.5,.75,1].forEach((x,k)=>h+=`<text x="${X(x)}" y="${H-6}" text-anchor="${k===0?'start':k===4?'end':'middle'}" font-size="11" fill="var(--mut)">${Math.round(x*100)}${k===4?' % load':''}</text>`);
+ const pth=f=>{let d='';for(let i=0;i<=95;i++){const x=.05+i/100;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x)*100).toFixed(1)}return d};
+ h+=`<path d="${pth(etaT)}" fill="none" stroke="var(--cob)" stroke-width="2.6"/><path d="${pth(etaS)}" fill="none" stroke="var(--or)" stroke-width="2.6"/>`;
+ h+=`<line x1="${X(R.x)}" x2="${X(R.x)}" y1="${T0}" y2="${T0+ph}" stroke="var(--ink)" stroke-width="1.2"/>`;effR.innerHTML=h}
+new ResizeObserver(drawEff).observe(effR);
+function updR(){R.x=+$('#r-x').value/100;R.f=+$('#r-f').value;R.s=+$('#r-s').value;R.c=+$('#r-c').value;R.n=+$('#r-n').value;R.l=+$('#r-l').value;
+ $('#r-x-o').textContent=Math.round(R.x*100)+' %';['f','s','c','n','l'].forEach(k=>$('#r-'+k+'-o').textContent=R[k].toFixed(2)+' %');
+ const x=R.x,lf=R.f,ls=R.s*x,lc=R.c*x*x,tot=lf+ls+lc;drawEff();
+ $('#roR').innerHTML=kpi((etaT(x)*100).toFixed(2)+' %','60 Hz transformer at this load')+kpi((etaS(x)*100).toFixed(2)+' %','SST at this load')+kpi((etaS(1)*100).toFixed(2)+' %','SST at full load')+kpi((etaS(.1)*100).toFixed(2)+' %','SST at 10 % load');
+ const m=Math.max(tot,0.01),row=(l,v,c)=>`<div class="row"><span>${l}</span><div class="trk"><div class="fill" style="width:${v/m*100}%;background:${c}"></div></div><span class="v">${(v*10).toFixed(1)} kW/MW</span></div>`;
+ $('#brkR').innerHTML=row('Fixed (aux, cooling, drivers)',lf,'var(--mut)')+row('Switching and core',ls,'var(--or)')+row('Conduction',lc,'var(--cob)')+row('Total',tot,'var(--ink)')}
+['#r-x','#r-f','#r-s','#r-c','#r-n','#r-l'].forEach(s=>$(s).addEventListener('input',updR));
+$('#dcxR').innerHTML=[
+['Control variable','Phase shift φ (power and direction)','None in DCX mode: fixed frequency near resonance'],
+['Voltage ratio','Regulated, any d','Fixed by the turns ratio; the LV bus follows the MV links'],
+['Soft switching','ZVS depends on d and load; lost at light load when d ≠ 1','ZVS on the primary over the full load range; near-zero-current turn-off on the rectifier side'],
+['Current shape','Trapezoidal or triangular, with high turn-off current','Near-sinusoidal, so lower turn-off current and EMI'],
+['Bidirectional','Inherent and symmetric','Needs a symmetric tank (CLLC); a plain LLC is one-way'],
+['Extra parts','L, often the transformer leakage','Resonant capacitor(s) and a tuned magnetizing inductance'],
+['Best fit','When the isolation stage must regulate','When the rectifier and inverter regulate and efficiency matters most']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('#pracR').innerHTML=[
+['Start-up and pre-charge','Cell capacitors must charge without inrush: through resistors that are then bypassed, or from the LV side by running the DABs in reverse (black start). Sequencing, cell bypass and transformer flux balance on the first pulses all need care.'],
+['Auxiliary power','Each cell floats at MV, so its controller and gate drivers need power insulated for that voltage. Options are a high-voltage-input supply fed from the cell’s own DC link (with a bootstrap until it charges), or a chain of isolated auxiliary transformers rated for MV insulation.'],
+['Gate drivers and communication','Isolation must withstand the cell’s potential plus impulses, and the drivers must reject fast common-mode transients. dv/dt up to 100 kV/µs has been measured with 10 kV SiC [R6]. Control links usually run over optical fibre.'],
+['Cooling','Heatsinks sit at MV potential. Designs use air with generous clearances, insulating oil (one 7.2 kV SST prototype used forced oil cooling; ref. G5 on the Grid tab), or de-ionised water loops with insulating hoses.'],
+['Reliability','Hundreds of switches, drivers, capacitors and fans replace one passive transformer that lasts decades. Spare cells, bypass, hot-swap modules and condition monitoring compensate, but long-term field data is still limited.'],
+['Cost','Higher per kVA than iron and copper. The case rests on the system: one box can replace several pieces of data-centre power equipment [R8], and supply is less exposed to transformer lead times [R12].']].map(c=>`<div><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+$('#depR').innerHTML=[
+['Venture funding (Feb 2026)','DG Matrix raised a $60M Series A and Heron Power a $140M Series B, after Amperesand’s $80M round in late 2025 [R8].'],
+['Heron Power','Plans a highly automated 40 GW-per-year US factory for its Heron Link SST [R9]. Vantage Data Centers signed for more than 1 GW of supply [R10].'],
+['Amperesand','Targets 30 MW of commercial MV-SST shipments to hyperscale AI data centres in 2026 [R11].'],
+['Enphase','Showed its IQ SST at RE+ in November 2026, with pilot projects planned for 2027 and volume shipments in 2028 [R13].'],
+['Eaton','Entered the market by acquiring Resilient Power Systems [R12].'],
+['Devices and reference designs','Microchip and Wolfspeed launched 3.3 kV SiC modules aimed at SSTs, and TI published a 50 kW modular SST reference design (TIDA-011012).']].map(c=>`<div><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+quiz($('#qR'),[
+['Why does an SST lose more efficiency at light load than a 60 Hz transformer?',['Its conduction losses grow faster','It has larger fixed losses (aux power, cooling, drivers, switching) that do not shrink with load','Its transformer saturates','Its DC links discharge'],1,'Fixed losses become a large fraction of a small throughput. A transformer’s no-load loss is usually only ~0.1–0.2 %.'],
+['In a resonant DCX-based SST, which stages regulate the voltage?',['The DCX itself, using phase shift','The rectifier and inverter; the DCX has a fixed ratio','Nothing: the output is unregulated','The surge arresters'],1,'The DCX runs open-loop at a fixed ratio, so regulation moves to the AC stages.']]);
+const REFR=[
+['US DOE, 10 CFR 431.196: energy conservation standards for distribution transformers.','https://www.law.cornell.edu/cfr/text/10/431.196'],
+['“13.8 kV/400 kW solid state transformer DC fast charger (SST-DCFC) based on 15 kV SiC AC switch,” IEEE: 97.6 % measured peak efficiency.','https://ieeexplore.ieee.org/document/10362631'],
+['J. E. Huber, J. Böhler, D. Rothmund, J. W. Kolar, “Analysis and cell-level experimental verification of a 25 kW all-SiC isolated front end 6.6 kV/400 V AC-DC solid-state transformer,” CPSS TPEA, 2017: 97.5 % peak (cell).','https://typeset.io/pdf/analysis-and-cell-level-experimental-verification-of-a-25-kw-6n7rgwifck.pdf'],
+['D. Rothmund et al., “99 % efficient 10 kV SiC-based 7 kV/400 V DC transformer for future data centers,” ETH Zurich (calorimetric 99.0 % at full load).','https://research-collection.ethz.ch/bitstream/handle/20.500.11850/342562/3/21_99_Efficient_10kV_SiC-Based_7kV-400V_Rothmund_Accepted-Version_a.pdf'],
+['D. Dong et al. (GE), “A modular SiC high-frequency solid-state transformer for medium-voltage applications: design, implementation, and testing.”','https://www.osti.gov/pages/biblio/1971329-modular-sic-high-frequency-solid-state-transformer-medium-voltage-applications-design-implementation-testing'],
+['A. Anurag, “HV SiC MOSFET enabled solid state transformers for mobile utility support equipment-based applications,” PhD thesis, NC State, 2021.','https://repository.lib.ncsu.edu/server/api/core/bitstreams/25b27d43-039c-4d78-ad9f-3c4b32c8c9cc/content'],
+['Texas Instruments, TIDA-011012 50 kW modular SST reference design.','https://www.ti.com/lit/pdf/TIDUFJ2'],
+['TechCrunch, “Why investors are going gaga over solid-state transformers,” Feb 20, 2026.','https://www.techcrunch.com/2026/02/20/why-investors-are-going-gaga-over-solid-state-transformers/'],
+['SiliconANGLE, “Heron Power raises $140M to build 40GW US solid-state transformer manufacturing facility,” Feb 18, 2026.','https://siliconangle.com/?p=731400'],
+['DatacenterDynamics, “Vantage signs 1GW solid-state transformer supply deal with Heron Power.”','https://datacenterdynamics.com/en/news/vantage-signs-1gw-solid-state-transformer-supply-deal-with-heron-power'],
+['MGRID, “Amperesand targets 30 megawatts of commercial MV SST shipments to hyperscale AI data centers in 2026.”','https://mgrid.org/2026/01/22/amperesand-targets-30-megawatts-of-commercial-medium-voltage-solid-state-transformer-shipments-to-hyperscale-ai-data-centers-in-2026/'],
+['EC&M, “New solid-state tech could transform utility and data center power control,” Nov 17, 2026.','https://www.ecmag.com/magazine/articles/article-detail/and-so-it-goes--new-solid-state-tech-could-transform-utility-and-data-center-power-control'],
+['S&P Global, “Solar, storage suppliers double down on AI data center bets,” Nov 24, 2026.','https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/11/solar-storage-suppliers-double-down-on-ai-data-center-bets-108359767']];
+$('#refR').innerHTML=REFR.map((r,i)=>`<li style="margin:.5em 0">[R${i+1}] ${r[0]} <a href="${r[1]}" style="color:var(--cob);overflow-wrap:anywhere">${r[1].replace('https://','')}</a></li>`).join('');
+
+
+
+/* ---------- DC-SST tab ---------- */
+const chainC=chain($('#chainC'),{info:$('#infoC'),glab:'DC-DC',group:[1,3,'Isolated DC-DC (DAB or resonant DCX), one per cell'],
+ nodes:[['MV AC','12.47–13.8 kV'],['MVDC','one per cell'],['HF AC','±V₁'],['HF AC','±V₂'],['LV DC bus','800 V or ±400 V']],
+ blocks:[
+ {t:'c',a:'ac',b:'dc',name:['Cascaded','rectifier'],txt:'The same cascaded H-bridge stack as the three-stage SST: sinusoidal input current at any chosen power factor, and a regulated DC link in every cell.',pts:['Sets input power factor and reactive power.','Balances the cell voltages across all three phases.','Rides through moderate MV sags by drawing more current.']},
+ {t:'c',a:'dc',b:'hf',name:['Cell DC-DC','bridge 1'],txt:'Turns each cell’s MV DC link into high-frequency AC for its transformer.',pts:['A DAB (phase shift regulates) or a resonant DCX (fixed ratio).','Soft-switched for efficiency.']},
+ {t:'x',name:['HF','transformer'],txt:'Isolates each cell from the shared LV bus and from ground, and steps the voltage down.',pts:['Must meet the MV insulation and impulse levels (see Grid integration).','Its leakage inductance is the DAB’s L.']},
+ {t:'c',a:'hf',b:'dc',name:['Cell DC-DC','bridge 2'],txt:'Rectifies onto the common LV DC bus. All cells’ outputs are in parallel (ISOP), and this bus is the product’s output.',pts:['No output inverter, so one conversion stage fewer than the AC-output SST.','Droop control shares current between modules (see below).','The three phases’ 120 Hz pulsations cancel on this bus.']}]});
+const CC={base:0};
+function updC(){['t','u','p','r','s','k'].forEach(k=>{CC[k]=+$('#c-'+k).value;$('#c-'+k+'-o').textContent=CC[k].toFixed(1)+' %'});
+ const ch=[['Legacy AC: transformer → UPS → server supply',CC.t*CC.u*CC.p/1e6,'var(--mut)'],['Legacy AC without UPS: transformer → server supply',CC.t*CC.p/1e4,'var(--ink)'],['Hybrid: transformer → 800 V rectifier → rack DC-DC',CC.t*CC.r*CC.k/1e6,'var(--cob)'],['DC-output SST → rack DC-DC',CC.s*CC.k/1e4,'var(--or)']];
+ const lo=Math.min(...ch.map(c=>c[1]))-0.02;
+ $('#effC').innerHTML=ch.map(c=>`<div class="row"><span>${c[0]}</span><div class="trk"><div class="fill" style="width:${((c[1]-lo)/(1-lo)*100).toFixed(1)}%;background:${c[2]}"></div></div><span class="v">${(c[1]*100).toFixed(1)} % · ${((1/c[1]-1)*1000).toFixed(0)} kW/MW</span></div>`).join('')+`<p class="hint">Bars start at ${(lo*100).toFixed(1)} % to make the differences visible. kW/MW = conversion loss per MW delivered to the rack bus.</p>`;
+ const L=+$('#c-l').value,dr=+$('#c-d').value,dm=+$('#c-m').value,r=dr/100*800,d1=dm/2,d2=-dm/2;
+ const I1=(L+(d1-d2)/r)/2,I2=L-I1,Vb=800+d1-r*I1;
+ $('#c-l-o').textContent=L.toFixed(2)+' pu';$('#c-d-o').textContent=dr.toFixed(2)+' % ('+r.toFixed(0)+' V)';$('#c-m-o').textContent=dm.toFixed(1)+' V';
+ const row=(l,v,c,t)=>`<div class="row"><span>${l}</span><div class="trk"><div class="fill" style="width:${Math.min(100,Math.abs(v)/1.5*100)}%;background:${c}"></div></div><span class="v">${t}</span></div>`;
+ $('#drC').innerHTML=row('Module A (set-point high)',I1,I1>1?'var(--or)':'var(--cob)',I1.toFixed(2)+' pu')+row('Module B (set-point low)',I2,I2<0||I2>1?'var(--or)':'var(--cob)',I2.toFixed(2)+' pu'+(I2<0?' (absorbing)':''));
+ $('#drCm').textContent=`Bus voltage ${Vb.toFixed(1)} V. `+(I2<0?`Module B is absorbing current: power circulates from A through B (possible because DAB modules are bidirectional), and module A carries ${(I1*100).toFixed(0)} %. Increase the droop or trim the set-points.`:I1>1.001?`Module A is overloaded at ${(I1*100).toFixed(0)} %: increase the droop or trim the set-points.`:`Each module is ${(Math.abs(I1-I2)/Math.max(L,1e-6)*50).toFixed(1)} % of the load away from an equal share; neither is overloaded.`)}
+['#c-t','#c-u','#c-p','#c-r','#c-s','#c-k','#c-l','#c-d','#c-m'].forEach(s=>$(s).addEventListener('input',updC));
+scope($('#scC'),'Power from each phase stack and their sum',[['phase A',C1],['phase B',C2],['phase C',C3],['sum ÷ 3',"var(--ink)"]],()=>{const a=[],b=[],c=[],t=[];for(let i=0;i<N;i++){const th=2*Math.PI*i/(N-1)*2;const pa=1-Math.cos(2*th),pb=1-Math.cos(2*th-4*Math.PI/3),pc=1-Math.cos(2*th+4*Math.PI/3);a.push(pa);b.push(pb);c.push(pc);t.push((pa+pb+pc)/3)}return {lo:0,hi:2.2,s:[{y:a,c:C1,w:1.6},{y:b,c:C2,w:1.6},{y:c,c:C3,w:1.6},{y:t,c:'var(--ink)',w:3}],xr:[0,33.3,'ms'],yu:'pu'}},'line');
+quiz($('#qC'),[
+['What stage does a DC-output SST leave out compared with the AC-output SST?',['The active rectifier','The DAB','The output inverter','The HF transformer'],2,'Its paralleled DAB outputs form the DC bus directly, so no output inverter is needed.'],
+['Why use droop control on paralleled DC modules?',['To raise efficiency','So modules share current without fast communication despite small set-point differences','To remove the 120 Hz ripple','Because DC breakers require it'],1,'V = V_set − r·I makes a module that takes more current pull its own voltage down, which pushes load to the others.'],
+['Why is a DC fault harder to interrupt than an AC fault?',['DC current is always larger','DC never passes through a current zero, and bus capacitors discharge into the fault very fast','DC breakers are illegal','Batteries cannot supply fault current'],1,'Hence solid-state or hybrid DC breakers, fuses, and SST current limiting.']]);
+const REFC=[
+['NVIDIA, “Why scaling AI compute performance requires a new power architecture” (800 VDC; OCP LVDC SST Specification v0.3, July 2026).','https://blogs.nvidia.com/blog/800-vdc-power-architecture-ai-factory'],
+['IEEE Spectrum, “Data centers are transitioning from AC to DC.”','https://spectrum.ieee.org/data-center-dc-2676581047'],
+['S. Lukic (NC State FREEDM), “Advancing power distribution in data centers through SST technology”: 13.2 kV to 750 V DC, 18 modules.','https://ws.engr.illinois.edu/sitemanager/getfile.asp?id=8828'],
+['J. Xu et al., “Sequential operating simulation of solid state transformer-driven next-generation 800 VDC data center,” arXiv 2601.16502 (2026).','https://arxiv.org/abs/2601.16502v2'],
+['J. E. Huber et al., ETH Zurich, 25 kW all-SiC isolated-front-end 6.6 kV/400 V AC-DC SST; 5 kW prototype cell, 97.5 % peak; CPSS TPEA 2017.','https://typeset.io/pdf/analysis-and-cell-level-experimental-verification-of-a-25-kw-6n7rgwifck.pdf'],
+['D. Rothmund et al., ETH Zurich, 99 % efficient 10 kV SiC-based 7 kV/400 V DC transformer.','https://research-collection.ethz.ch/bitstream/handle/20.500.11850/342562/3/21_99_Efficient_10kV_SiC-Based_7kV-400V_Rothmund_Accepted-Version_a.pdf'],
+['“Current-limiting control for fault ride-through of LLC-based solid-state transformer in data centers,” arXiv 2608.26595 (2026).','https://arxiv.org/pdf/2608.26595'],
+['D. Wang, A. Emhemed, G. Burt, voltage-based protection for an LVDC network fed by a solid-state transformer.','https://core.ac.uk/download/275571643.pdf'],
+['TechCrunch, “Why investors are going gaga over solid-state transformers,” Feb 2026 (SST + batteries replacing UPS).','https://www.techcrunch.com/2026/02/20/why-investors-are-going-gaga-over-solid-state-transformers/'],
+['“13.8 kV/400 kW solid state transformer DC fast charger (SST-DCFC) based on 15 kV SiC AC switch,” IEEE: 97.6 % measured peak.','https://ieeexplore.ieee.org/document/10362631'],
+['Microchip, SiC solid-state transformer solutions (800 V and ±400 V data-centre distribution).','https://www.microchip.com/en-us/solutions/data-centers-and-computing/data-center-solutions/sst']];
+$('#refC').innerHTML=REFC.map((r,i)=>`<li style="margin:.5em 0">[D${i+1}] ${r[0]} <a href="${r[1]}" style="color:var(--cob);overflow-wrap:anywhere">${r[1].replace('https://','')}</a></li>`).join('');
+
+/* ---------- PCS tab ---------- */
+const chainP1=chain($('#chainP1'),{info:$('#infoP1'),
+ nodes:[['MV AC','12.47–34.5 kV'],['LV AC','e.g. 630–690 V'],['Battery DC','≈1000–1500 V']],
+ blocks:[
+ {t:'x',name:['60 Hz MV','transformer'],txt:'Provides galvanic isolation and steps between the MV collector or distribution voltage and the inverter’s 630–690 V. Skids often pair one transformer with one or two PCS units [P1].',pts:['Silicon-steel core, oil or dry type: mature, cheap and robust.','Brings standard impulse withstand (BIL) and a known fault behaviour.','Large and heavy, with long lead times in today’s market.']},
+ {t:'c',a:'ac',b:'dc',name:['Bidirectional','inverter (PCS)'],txt:'A non-isolated three-phase converter, typically two- or three-level IGBT (SiC in newer designs). It rectifies when charging and inverts when discharging, sets real and reactive power, and can be grid-forming.',pts:['Needs DC voltage above the AC peak, so the battery window matters (below).','Peak efficiencies near 98.5 % are typical of utility-scale units [P1, P2].','The DC side is commonly floating, with insulation monitoring; grounded arrangements also exist [P3].']}]});
+const chainP2=chain($('#chainP2'),{info:$('#infoP2'),
+ nodes:[['MV AC','12.47–34.5 kV'],['MVDC','per cell'],['HF AC','±V₁'],['HF AC','±V₂'],['DC bus','800–1500 V'],['Battery','wide window']],
+ blocks:[
+ {t:'c',a:'ac',b:'dc',name:['Cascaded','rectifier'],txt:'Cascaded H-bridge cells connect straight to MV: no 60 Hz transformer.',pts:['Bidirectional: the same cells invert when the battery discharges.','Controls grid current, power factor and cell balance.']},
+ {t:'c',a:'dc',b:'hf',name:['DAB','bridge 1'],txt:'Each cell’s isolated DC-DC stage starts here.',pts:['Phase shift sets power and direction.']},
+ {t:'x',name:['HF','transformers'],txt:'Isolation moves from one big 60 Hz transformer into many small medium-frequency ones, one per cell.',pts:['Each must meet MV insulation and impulse levels.']},
+ {t:'c',a:'hf',b:'dc',name:['DAB','bridge 2'],txt:'Cell outputs are paralleled onto the DC bus.',pts:['The DAB ratio absorbs battery-voltage swings, so there is no minimum-voltage limit like a PCS has.']},
+ {t:'c',a:'dc',b:'dc',name:['Optional','DC-DC'],txt:'If the battery must sit at a different voltage from the bus, or several batteries share it, each gets its own DC-DC converter. Otherwise the battery sits directly on the bus.',pts:['Adds a stage, but lets the bus voltage stay fixed for the loads.']}]});
+const PP={dir:1};
+$('#dirP').addEventListener('click',e=>{const b=e.target.closest('button[data-pd]');if(b){PP.dir=+b.dataset.pd;updP()}});
+$('#cmpP').innerHTML=[
+['Where isolation happens','One 60 Hz transformer, after the inverter','Many medium-frequency transformers, one inside each cell'],
+['Voltage step','60 Hz transformer turns ratio','HF transformer ratio plus series-connected cells on the MV side'],
+['Conversion stages, MV ↔ DC','2 (inverter + transformer)','2–3 (rectifier + DC-DC, plus optional battery DC-DC)'],
+['Battery-voltage window','DC must exceed the AC peak plus margin; below that the PCS cannot connect, so low state of charge may be unusable','Decoupled by the DAB: any battery voltage within its design ratio range'],
+['Peak efficiency','≈98.5 % PCS [P1, P2] × ≈99 %+ transformer','≈97.5–97.6 % peak published for complete prototypes; the DC-DC stage alone up to 99.0 % (see the Losses tab)'],
+['Size and weight','Large: the transformer dominates','Smaller and lighter'],
+['DC loads','Need a separate rectifier (AC round trip)','Serve DC loads directly from the same bus'],
+['Fault current','Limited by the inverter, typically ≈1.1–1.5× rated, but the transformer has standard BIL and through-fault ratings','Limited by the cells (~1.5–2×); protection must be designed for it'],
+['Grid support','Mature grid-forming and grid-following functions, IEEE 1547 / UL 1741 compliance','The same functions are possible; product certifications are still emerging'],
+['Maturity and cost','Bankable, many GW installed, low $/kW','Early commercial; higher $/kVA; few field years']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+function updP(){
+ $$('#dirP button').forEach(b=>{const on=+b.dataset.pd===PP.dir;b.classList.toggle('ghost',!on);b.setAttribute('aria-checked',on)});
+ chainP1.set({rev:PP.dir<0});chainP2.set({rev:PP.dir<0});
+ let v=+$('#p-v').value,m=+$('#p-m').value,lo=+$('#p-lo').value,hi=+$('#p-hi').value;if(hi<lo+20){hi=lo+20}
+ $('#p-v-o').textContent=v+' V';$('#p-m-o').textContent=m+' %';$('#p-lo-o').textContent=lo+' V';$('#p-hi-o').textContent=hi+' V';
+ const vmin=Math.SQRT2*v*(1+m/100),X0=400,X1=1600,px=x=>Math.max(0,Math.min(100,(x-X0)/(X1-X0)*100));
+ const bad=Math.max(0,Math.min(1,(vmin-lo)/(hi-lo))),mid=(lo+hi)/2,dlo=lo/mid,dhi=hi/mid;
+ const bar=(l,a,b,c,t)=>`<div class="row"><span>${l}</span><div class="trk" style="position:relative"><div style="position:absolute;left:${px(a)}%;width:${Math.max(.6,px(b)-px(a))}%;top:0;bottom:0;background:${c};border-radius:4px"></div></div><span class="v">${t}</span></div>`;
+ $('#winP').innerHTML=`<div class="bars">`+bar('Battery window',lo,hi,'var(--ink)',`${lo}–${hi} V`)+bar('PCS can run at full AC voltage',Math.max(vmin,X0),1500,'var(--cob)',`≥ ${vmin.toFixed(0)} V`)+(bad>0?bar('PCS cannot reach grid voltage',lo,Math.min(vmin,hi),'var(--or)',`${(bad*100).toFixed(0)} % of window`):'')+bar('SST (DAB) can run',lo,hi,'var(--cob)',`d = ${dlo.toFixed(2)}–${dhi.toFixed(2)}`)+`</div><p class="hint" style="margin-top:4px">Scale: ${X0}–${X1} V DC.</p>`;
+ $('#winPm').textContent=bad>0?`The PCS needs at least ${vmin.toFixed(0)} V DC, so it cannot connect over the bottom ${(bad*100).toFixed(0)} % of the battery’s voltage window (low state of charge). Options: a lower PCS AC voltage with a matching transformer LV winding, a DC-DC stage, or not using that part of the battery’s capacity. The SST covers the whole window. With its transformer ratio centred at ${mid.toFixed(0)} V, the DAB runs from d = ${dlo.toFixed(2)} to ${dhi.toFixed(2)}, and towards those ends it loses soft switching at light load unless it uses extended phase shift.`:`The battery stays above the ${vmin.toFixed(0)} V the PCS needs, so both options cover the whole window.`;
+ const e=+$('#p-e').value/100,t=+$('#p-t').value/100,ss=+$('#p-s').value/100,dd=+$('#p-d').value/100,x=$('#p-x').checked;
+ ['e','t','s','d'].forEach(k=>$('#p-'+k+'-o').textContent=(+$('#p-'+k).value).toFixed(2)+' %');
+ const rp=(e*t)**2,rs=(ss*(x?dd:1))**2,lo2=Math.min(rp,rs)-0.03;
+ const r2=(l,v,c)=>`<div class="row"><span>${l}</span><div class="trk"><div class="fill" style="width:${((v-lo2)/(1-lo2)*100).toFixed(1)}%;background:${c}"></div></div><span class="v">${(v*100).toFixed(1)} % · ${((1-v)*1000).toFixed(0)} kWh/MWh</span></div>`;
+ $('#rtP').innerHTML=r2('PCS + transformer, round trip',rp,'var(--cob)')+r2('DC-output SST'+(x?' + battery DC-DC':'')+', round trip',rs,'var(--or)')+`<p class="hint">kWh/MWh = conversion loss per MWh drawn from the grid and returned. Bars start at ${(lo2*100).toFixed(1)} %.</p>`}
+['#p-v','#p-m','#p-lo','#p-hi','#p-e','#p-t','#p-s','#p-d'].forEach(s=>$(s).addEventListener('input',updP));$('#p-x').addEventListener('change',updP);
+quiz($('#qP'),[
+['In a conventional battery PCS, which component provides galvanic isolation?',['The inverter’s IGBTs','The 60 Hz MV step-up transformer','The battery management system','The DC fuses'],1,'The PCS inverter is non-isolated, and the transformer isolates and steps up.'],
+['A 690 V PCS with 13 % margin needs roughly what minimum DC voltage?',['690 V','975 V','1100 V','1500 V'],2,'√2 × 690 × 1.13 ≈ 1103 V.'],
+['Why can an SST serve a battery over a wider voltage window?',['Its cells are series-connected','Its isolated DC-DC stage (DAB) sets the voltage ratio independently of the AC side','It runs at 60 Hz','It has no transformer'],1,'The DAB’s phase shift moves power at any ratio d, at some cost in soft-switching range.']]);
+const REFP=[
+['ABB, Proteus PCS-E battery inverter (1500 V, up to 5.5 MVA, 98.57 % certified maximum efficiency).','https://www.abb.com/global/en/areas/renewable-power/battery-energy-storage-inverters/proteus-pcs-e-inverters'],
+['Delta, PCS1500 / EPCS1500 bidirectional energy-storage inverter (98.5 % peak; DC up to 1500 V; 400–690 V AC).','https://filecenter.deltaww.com/Products/download/18/Products-202401262249405098.pdf'],
+['Danfoss, iC7-Hybrid String PCS fact sheet (400–690 V AC / 565–1500 V DC).','https://assets.danfoss.com/documents/582917/AM514137394303en-010201.pdf'],
+['Goldeneye project equipment specifications (WA EFSEC): battery system DC range 1055.7–1490.4 V.','https://efsec.wa.gov/sites/default/files/2025-06/Goldeneye%20ASC_Attachment%20F_Equipment%20Specifications.pdf']];
+$('#refP').innerHTML=REFP.map((r,i)=>`<li style="margin:.5em 0">[P${i+1}] ${r[0]} <a href="${r[1]}" style="color:var(--cob);overflow-wrap:anywhere">${r[1].replace('https://','')}</a></li>`).join('');
+
+
+/* ---------- ECON tab ---------- */
+const Z={scn:'dc',base:{ac:'t',dc:'lu'},capex:{}};
+const ALT={
+ ac:[{id:'t',n:'60 Hz transformer',f:v=>v.t},{id:'tu',n:'60 Hz transformer + double-conversion UPS',f:v=>v.t*v.u},{id:'sa',n:'AC-output SST (three-stage)',f:v=>v.a},{id:'sm',n:'AC → AC SST (direct)',f:v=>v.m}],
+ dc:[{id:'lu',n:'Legacy AC: transformer → UPS → server supply',f:v=>v.t*v.u*v.p},{id:'l',n:'Legacy AC without UPS: transformer → server supply',f:v=>v.t*v.p},{id:'h',n:'Hybrid: transformer → 800 V rectifier → rack DC-DC',f:v=>v.t*v.r*v.k},{id:'s',n:'DC-output SST → rack DC-DC',f:v=>v.s*v.k}]};
+$('#scnZ').addEventListener('click',e=>{const b=e.target.closest('button[data-scn]');if(b){Z.scn=b.dataset.scn;updZ()}});
+$('#baseZ').addEventListener('click',e=>{const b=e.target.closest('button[data-zb]');if(b){Z.base[Z.scn]=b.dataset.zb;updZ()}});
+$('#finZ').addEventListener('change',e=>{const i=e.target.closest('input[data-cx]');if(i){Z.capex[i.dataset.cx]=i.value===''?null:Math.max(0,+i.value);updZ(true)}});
+const usdZ=v=>(v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString();
+const yrsZ=v=>v<10?v.toFixed(1):Math.round(v).toString();
+function updZ(keepTable){
+ const g=k=>+$('#z-'+k).value,v={t:g('t')/100,u:g('u')/100,a:g('a')/100,m:g('m')/100,p:g('p')/100,r:g('r')/100,s:g('s')/100,k:g('k')/100};
+ ['t','u','a','m','p','r','s','k'].forEach(k=>$('#z-'+k+'-o').textContent=g(k).toFixed(g(k)%1&&g(k)*10%1?2:1)+' %');
+ const P=g('P'),LF=g('LF')/100,pr=g('pr'),q=g('q'),N=g('yr'),dr=g('dr')/100,es=g('es')/100,E=P*LF*8760;
+ $('#z-P-o').textContent=P.toLocaleString(undefined,{maximumFractionDigits:1})+' MW';$('#z-LF-o').textContent=Math.round(LF*100)+' %';$('#z-pr-o').textContent='$'+pr.toFixed(3);$('#z-q-o').textContent='×'+q.toFixed(2);$('#z-yr-o').textContent=N+' yr';$('#z-dr-o').textContent=(dr*100).toFixed(1)+' %';$('#z-es-o').textContent=(es*100).toFixed(1)+' %';
+ $$('#scnZ button').forEach(b=>{const on=b.dataset.scn===Z.scn;b.classList.toggle('ghost',!on);b.setAttribute('aria-checked',on)});
+ $$('#econ .ctrl[data-for]').forEach(c=>c.hidden=!c.dataset.for.split(' ').includes(Z.scn));
+ $('#scnZt').textContent=Z.scn==='ac'?'Delivery point: the LV AC bus (e.g. 480 V). Building loads, industry, or AC data halls.':'Delivery point: the rack’s low-voltage DC bus (≈50 V). Conversions below it are common to all alternatives and left out.';
+ const alts=ALT[Z.scn],bid=Z.base[Z.scn];
+ $('#hZ').textContent=Z.scn==='ac'?'Alternatives for an LV AC output':'Alternatives for a DC output';
+ $('#baseZ').innerHTML='<span class="hint" style="margin-right:4px">Baseline:</span>'+alts.map(a=>`<button class="btn${a.id===bid?'':' ghost'}" role="radio" aria-checked="${a.id===bid}" data-zb="${a.id}">${a.n.split(':')[0]}</button>`).join('');
+ let pvf=0;for(let y=1;y<=N;y++)pvf+=Math.pow(1+es,y-1)/Math.pow(1+dr,y);
+ const R=alts.map(a=>{const eta=a.f(v),loss=E*(1/eta-1)*q,cost=loss*1000*pr;return {...a,eta,loss,cost}}),B=R.find(r=>r.id===bid);
+ R.forEach(r=>{r.sav=B.cost-r.cost;r.pv=r.sav*pvf;const c0=Z.capex[B.id],c1=Z.capex[r.id];r.hasCx=c0!=null&&c1!=null;r.dcx=r.hasCx?(c1-c0)*P*1000:null;r.npv=r.hasCx?r.pv-r.dcx:null;
+  r.pb=!r.hasCx||r.id===bid?null:r.dcx<=0?(r.sav>=0?'immediate':'never (costs more to run)'):r.sav<=0?'never':(()=>{let cum=0;for(let y=1;y<=60;y++){cum+=r.sav*Math.pow(1+es,y-1);if(cum>=r.dcx)return yrsZ(y-1+(r.dcx-(cum-r.sav*Math.pow(1+es,y-1)))/(r.sav*Math.pow(1+es,y-1)))+' yr'}return '> 60 yr'})()});
+ const mx=Math.max(...R.map(r=>r.cost),1);
+ $('#barZ').innerHTML='<p class="hint" style="margin:0 0 4px">Cost of conversion losses, year 1</p>'+R.map(r=>`<div class="row"><span>${r.n.split(':')[0]}${r.id===bid?' (baseline)':''}</span><div class="trk"><div class="fill" style="width:${(r.cost/mx*100).toFixed(1)}%;background:${r.id===bid?'var(--ink)':r.sav>0?'var(--cob)':'var(--or)'}"></div></div><span class="v">${usdZ(r.cost)}/yr</span></div>`).join('');
+ const best=R.filter(r=>r.id!==bid).sort((a,b)=>b.sav-a.sav)[0];
+ $('#roZ').innerHTML=kpi(Math.round(E).toLocaleString()+' MWh','delivered per year')+kpi(usdZ(B.cost),'baseline cost of losses, year 1')+kpi(best.sav>0?usdZ(best.sav):'none','largest saving, year 1: '+best.n.split(':')[0])+kpi(best.sav>0?usdZ(best.pv):'—',`PV of that saving over ${N} yr`)+kpi(usdZ(E*0.01*1000*pr*q),'≈ value of 1 point of efficiency per year');
+ if(!keepTable||!$('#finZ').children.length||$('#finZ').dataset.scn!==Z.scn+bid){
+  $('#finZ').dataset.scn=Z.scn+bid;
+  $('#finZ').innerHTML=R.map(r=>`<tr data-r="${r.id}"${r.id===bid?' style="background:var(--pale)"':''}><td><b>${r.n}</b></td><td data-c="eta"></td><td data-c="loss"></td><td data-c="cost"></td><td data-c="sav"></td><td data-c="pv"></td><td><input class="num" type="number" min="0" step="10" data-cx="${r.id}" aria-label="Installed cost of ${r.n}, $/kW" placeholder="$/kW" value="${Z.capex[r.id]??''}"></td><td data-c="dcx"></td><td data-c="npv"></td><td data-c="pb"></td></tr>`).join('')}
+ R.forEach(r=>{const tr=$(`#finZ tr[data-r="${r.id}"]`),set=(c,t)=>tr.querySelector(`[data-c="${c}"]`).textContent=t,isB=r.id===bid;
+  set('eta',(r.eta*100).toFixed(2)+' %');set('loss',Math.round(r.loss).toLocaleString());set('cost',usdZ(r.cost));
+  set('sav',isB?'baseline':usdZ(r.sav)+(r.sav<0?' (costs more)':''));set('pv',isB?'—':usdZ(r.pv));
+  set('dcx',isB?(Z.capex[r.id]!=null?'baseline':'enter $/kW'):r.hasCx?usdZ(r.dcx):'enter both');set('npv',isB?'—':r.hasCx?usdZ(r.npv):'—');set('pb',isB?'—':r.pb??'—')})}
+['#z-P','#z-LF','#z-pr','#z-q','#z-yr','#z-dr','#z-es','#z-t','#z-u','#z-a','#z-m','#z-p','#z-r','#z-s','#z-k'].forEach(s=>$(s).addEventListener('input',()=>updZ(true)));
+
+/* ---------- CORE tab ---------- */
+const MAT={
+ go:{name:'Grain-oriented Si steel',bsat:2.03,bmax:1.7,rho:7650,fr:50,Br:1.7,Pr:1.08*7.65,a:1.56,b:2.0,rng:[50,400],c:'var(--mut)'},
+ nano:{name:'Nanocrystalline',bsat:1.23,bmax:1.0,rho:7300,fr:20000,Br:0.2,Pr:4.0*7.3,a:1.5,b:2.0,rng:[1000,100000],c:'var(--cob)'},
+ fer:{name:'Ferrite (N87)',bsat:0.39,bmax:0.3,rho:4850,fr:25000,Br:0.2,Pr:57,a:1.36,b:2.5,rng:[25000,500000],c:'var(--or)'}};
+const K={mat:'nano'};const BASE={f:60,B:1.6,J:3,kw:0.4,kf:4.44};
+const fK=x=>50*Math.pow(4000,x);
+const Bof=(m,f,pv)=>{const M=MAT[m],bl=M.Br*Math.pow(pv/(M.Pr*Math.pow(f/M.fr,M.a)),1/M.b);return bl<M.bmax?{B:bl,lim:'loss-limited'}:{B:M.bmax,lim:'peak-flux-limited'}};
+const Ap=(S,kf,f,B,kw,J)=>2*S/(kf*f*B*kw*J*1e6);
+const fmtF=f=>f<1000?f.toFixed(0)+' Hz':(f/1000).toFixed(f<1e4?1:0)+' kHz';
+$('#matK').innerHTML='<span class="hint" style="margin-right:4px">Material:</span>'+Object.entries(MAT).map(([k,m])=>`<button class="btn ghost" role="radio" data-mk="${k}">${m.name}</button>`).join('');
+$('#matK').addEventListener('click',e=>{const b=e.target.closest('button[data-mk]');if(b){K.mat=b.dataset.mk;updK()}});
+$('#lgK').innerHTML=Object.values(MAT).map(m=>`<span><i style="background:${m.c}"></i>${m.name}</span>`).join('')+'<span>● your design</span><span>○ 60 Hz baseline</span>';
+$('#mtK').innerHTML=[
+['Grain-oriented silicon steel','2.03 T [C1]','1.08 W/kg at 1.7 T, 50 Hz [C1]','7.65 g/cm³ [C1]','Line-frequency transformers; a few hundred Hz at most'],
+['Nanocrystalline (FeCuNbSiB)','1.23 T [C2]','4.0 W/kg at 200 mT, 20 kHz [C2]','≈7.3 g/cm³ (assumed)','Medium-frequency SST transformers, ~1–100 kHz'],
+['MnZn ferrite (N87)','0.49 T at 25 °C, 0.39 T at 100 °C [C3]','57 kW/m³ at 200 mT, 25 kHz, 100 °C [C3]','4.85 g/cm³ [C3]','Tens to hundreds of kHz; brittle, so large cores are assembled from blocks']].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('');
+const drK=$('#drK').querySelector('svg'),cvK=$('#cvK').querySelector('svg');
+function coreSVG(x0,yb,a,sc,lab,c){const w=a/Math.SQRT2,h=a*Math.SQRT2,W=(2*a+w)*sc,H=(2*a+h)*sc,x=x0-W/2,y=yb-H;
+ let g=`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="var(--cob)" fill-opacity=".35" stroke="var(--cob)" stroke-width="1.4"/><rect x="${x+a*sc}" y="${y+a*sc}" width="${w*sc}" height="${h*sc}" fill="var(--card)" stroke="var(--cob)" stroke-width="1"/>`;
+ const cw=w*sc*0.42,ch=h*sc*0.9;g+=`<rect x="${x+a*sc+1}" y="${y+a*sc+h*sc*0.05}" width="${cw}" height="${ch}" fill="var(--or)" fill-opacity=".85"/><rect x="${x+a*sc+w*sc-cw-1}" y="${y+a*sc+h*sc*0.05}" width="${cw}" height="${ch}" fill="var(--or)" fill-opacity=".85"/>`;
+ return g+`<text x="${x0}" y="${yb+18}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${lab}</text><text x="${x0}" y="${yb+34}" text-anchor="middle" font-size="12" fill="var(--mut)">${c}</text>`}
+let kRes=null;
+function drawK(){if(!kRes)return;{const W=drK.clientWidth,H=drK.clientHeight;if(W){const a0=kRes.a0,a1=kRes.a1,sc=Math.min((W*0.46)/(2.707*a0),(H-60)/(3.414*a0));
+ drK.innerHTML=coreSVG(W*0.27,H-44,a0,sc,'60 Hz baseline',`leg ${ (a0*1000).toFixed(0)} mm`)+coreSVG(W*0.75,H-44,a1,sc,fmtF(kRes.f)+' design',`leg ${(a1*1000).toFixed(0)} mm`)}}
+ const W=cvK.clientWidth,H=cvK.clientHeight;if(!W)return;const L0=50,R0=10,T0=10,B0=24,pw=W-L0-R0,ph=H-T0-B0;
+ const fx=f=>L0+Math.log(f/50)/Math.log(4000)*pw,ylo=-3,yhi=0.5,fy=r=>T0+(yhi-Math.log10(r))/(yhi-ylo)*ph;let h=`<defs><clipPath id="cvclip"><rect x="${L0}" y="${T0}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+ [0,-1,-2,-3].forEach(e=>h+=`<line x1="${L0}" x2="${W-R0}" y1="${fy(10**e)}" y2="${fy(10**e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L0-6}" y="${fy(10**e)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${e===0?'1':'10'+['','⁻¹','⁻²','⁻³','⁻⁴'][-e]}</text>`);
+ [100,1000,1e4,1e5].forEach(f=>h+=`<line x1="${fx(f)}" x2="${fx(f)}" y1="${T0}" y2="${T0+ph}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${fx(f)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${fmtF(f)}</text>`);
+ const base=Ap(K.S,BASE.kf,BASE.f,BASE.B,BASE.kw,BASE.J);
+ Object.entries(MAT).forEach(([k,M])=>{let seg='',dash='',inR=null;for(let i=0;i<=120;i++){const f=fK(i/120),r=Ap(K.S,4,f,Bof(k,f,K.pv).B,K.kw,K.J)/base,y=fy(r),p=fx(f).toFixed(1)+' '+y.toFixed(1),inside=f>=M.rng[0]&&f<=M.rng[1];
+  if(inside){seg+=(seg&&inR?'L':'M')+p}else{dash+=(dash&&inR===false?'L':'M')+p}inR=inside}
+  h+=`<g clip-path="url(#cvclip)"><path d="${dash}" fill="none" stroke="${M.c}" stroke-width="2" stroke-dasharray="5 5" stroke-opacity=".8"/><path d="${seg}" fill="none" stroke="${M.c}" stroke-width="2.8"/></g>`});
+ h+=`<circle cx="${fx(kRes.f)}" cy="${Math.min(Math.max(fy(kRes.r),T0),T0+ph)}" r="6" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/><circle cx="${fx(60)}" cy="${fy(1)}" r="5" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ cvK.innerHTML=h}
+new ResizeObserver(drawK).observe(drK);new ResizeObserver(drawK).observe(cvK);
+function updK(){K.S=+$('#k-s').value*1e3;K.f=fK(+$('#k-f').value);K.pv=+$('#k-p').value;K.J=+$('#k-j').value;K.kw=+$('#k-w').value;
+ $$('#matK button').forEach(b=>{const on=b.dataset.mk===K.mat;b.classList.toggle('ghost',!on);b.setAttribute('aria-checked',on)});
+ $('#k-s-o').textContent=(K.S/1e3)+' kVA';$('#k-f-o').textContent=fmtF(K.f);$('#k-p-o').textContent=K.pv+' kW/m³';$('#k-j-o').textContent=K.J+' A/mm²';$('#k-w-o').textContent=K.kw.toFixed(2);
+ const M=MAT[K.mat],bb=Bof(K.mat,K.f,K.pv),A0=Ap(K.S,BASE.kf,BASE.f,BASE.B,BASE.kw,BASE.J),A1=Ap(K.S,4,K.f,bb.B,K.kw,K.J),r=A1/A0;
+ const p0=MAT.go.Pr*Math.pow(60/MAT.go.fr,MAT.go.a)*Math.pow(BASE.B/MAT.go.Br,MAT.go.b),dlt=Math.sqrt(1.72e-8/(Math.PI*K.f*4e-7*Math.PI))*1000,out=K.f<M.rng[0]||K.f>M.rng[1];
+ kRes={a0:Math.pow(A0,.25),a1:Math.pow(A1,.25),f:K.f,r};drawK();
+ $('#roK').innerHTML=kpi((bb.B*1000).toFixed(0)+' mT',bb.lim+(out?' (extrapolated)':''))+kpi(r<1?'1 / '+(1/r).toFixed(r>0.1?1:0):'×'+r.toFixed(2),'area product vs 60 Hz')+kpi((Math.pow(r,.25)*100).toFixed(0)+' %','linear size vs 60 Hz')+kpi(r<1?'1 / '+(1/Math.pow(r,.75)).toFixed(1):'×'+Math.pow(r,.75).toFixed(2),'core volume vs 60 Hz')
+  +kpi(dlt.toFixed(dlt<1?2:1)+' mm','copper skin depth')+kpi(p0.toFixed(1)+' kW/m³','baseline steel loss at 1.6 T, 60 Hz');}
+['#k-s','#k-f','#k-p','#k-j','#k-w'].forEach(s=>$(s).addEventListener('input',updK));
+quiz($('#qK'),[
+['Why does the turns count N drop out of the area product?',['It is fixed by the voltage rating','More turns need less core area but more window area, and the two effects cancel','N is always 1 in an SST','It only drops out for sine waves'],1,'A_c ∝ 1/N while W_a ∝ N, so W_a·A_c depends only on S, f, B, K_w and J.'],
+['Going from 60 Hz to 20 kHz is a 333× frequency increase. Why is the core volume not 333× smaller?',['Copper gets heavier','Core loss forces B down, the window fill falls (Litz wire, insulation), and volume scales as A_p^¾, not A_p','The transformer must be three-phase','Ferrite is denser than steel'],1,'Volume ∝ (f·B·K_w·J)^−¾. B and K_w both fall at high frequency, which eats into the gain.'],
+['What is copper’s skin depth at 20 kHz, roughly?',['8.5 mm','2 mm','0.5 mm','0.01 mm'],2,'δ = √(ρ/(π·f·μ₀)) ≈ 0.47 mm at 20 kHz, against ≈8.5 mm at 60 Hz, hence Litz wire.']]);
+const REFK=[
+['thyssenkrupp Electrical Steel, powercore H 110-27 grain-oriented electrical steel data (via Matmatch).','https://matmatch.com/materials/tkes017-powercore-h-110-27'],
+['Magnetec, “Nanocrystalline core materials for modern power electronic designs” (material comparison table).','https://www.mhw-intl.com/assets/Magnetec/np_powerelectronic.pdf'],
+['TDK, SIFERRIT material N87 datasheet.','https://web.pa.msu.edu/people/edmunds/Disco_Kraken/Components/Transformers/tdk_ferrite_n87_siferrit.pdf'],
+['US DOE NETL, FINEMET nanocrystalline medium-frequency core datasheet (FT-3TL): B<sub>sat</sub> 1.2 T, stacking factor 0.75.','https://netl.doe.gov/sites/default/files/2019-12/FT3L%20Core%20Datasheet.pdf']];
+$('#refK').innerHTML=REFK.map((r,i)=>`<li style="margin:.5em 0">[C${i+1}] ${r[0]} <a href="${r[1]}" style="color:var(--cob);overflow-wrap:anywhere">${r[1].replace('https://','')}</a></li>`).join('');
+
+
+/* ---------- TAM tab ---------- */
+const FC=[
+ ['SST, data centres (full DC distribution)','Dell’Oro Group',null,null,'≈$6B',2030,6,null,'dc',1,'SSTs'],
+ ['800 V DC data-centre power architecture','Polaris Market Research',2025,16.24,'$59.76B',2034,59.76,15.6,'dc',3,'800 V DC architecture'],
+ ['HVDC / 800 V DC power architecture for data centres','MarketsandMarkets',2025,1.30,'$8.16B',2032,8.16,null,'dc',4,'HVDC / 800 V DC'],
+ ['Data-centre high-density power (all categories)','Dell’Oro Group',null,null,'>$42B',2030,42,null,'dc',1,'high-density power, all'],
+ ['Solid-state transformers, all applications','Valuates Reports',2025,0.53,'$2.09B',2032,2.093,22.0,'all',5],
+ ['Solid-state transformers, all applications','Stratistics MRC',2026,0.9,'$2.6B',2034,2.6,14.1,'all',6],
+ ['Solid-state transformers, all applications','MarketsandMarkets',2025,0.02,'$1.52B',2035,1.52,40.1,'all',7],
+ ['Solid-state transformers, all applications','Meticulous Research',2025,0.18,'$1.38B',2036,1.38,20.3,'all',8],
+ ['Solid-state transformers, all applications','Global Market Insights',2025,0.16,'$1.16B',2035,1.16,21.57,'all',2],
+ ['Solid-state transformers, all applications','IMARC (via Research and Markets)',2025,0.2709,'$0.71B',2034,0.7148,11.04,'all',9],
+ ['Solid-state transformers, all applications','P&S Intelligence',2025,0.18,'$0.47B',2032,0.47,14.8,'all',10],
+ ['Solid-state transformers, all applications','Mordor Intelligence',2025,0.18135,'$0.38B',2031,0.37856,13.05,'all',12]];
+(function(){const lx=v=>(Math.log10(v)-Math.log10(0.1))/(Math.log10(100)-Math.log10(0.1))*100;
+ let h='<div class="row"><span></span><div style="position:relative;height:18px;font-size:12px;color:var(--mut)">'+[0.1,1,10,100].map(v=>`<span style="position:absolute;left:${lx(v)}%;transform:translateX(${v===0.1?'0':v===100?'-100%':'-50%'})">$${v<1?v:v.toFixed(0)}B</span>`).join('')+'</div><span></span></div>';
+ [['dc','Data-centre DC power forecasts'],['all','Broad SST forecasts (all applications)']].forEach(([g,t])=>{h+=`<p class="hint" style="margin:10px 0 2px;font-weight:600">${t}</p>`;
+  FC.filter(f=>f[8]===g).forEach(f=>{h+=`<div class="row"><span>${f[1]}${g==='dc'?': '+f[10]:''}</span><div class="trk" style="position:relative;background:linear-gradient(90deg,var(--pale),var(--pale))">${[1,10].map(v=>`<i style="position:absolute;left:${lx(v)}%;top:0;bottom:0;width:1px;background:var(--line)"></i>`).join('')}<i style="position:absolute;left:calc(${lx(f[6])}% - 7px);top:4px;width:14px;height:14px;border-radius:50%;background:${g==='dc'?'var(--or)':'var(--cob)'}"></i></div><span class="v">${f[4]} (${f[5]})</span></div>`})});
+ $('#dotT').innerHTML=h;
+ $('#tabT').innerHTML=FC.map(f=>`<tr><td><b>${f[1]}</b> [T${f[9]}]</td><td>${f[0]}</td><td>${f[3]!=null?'$'+(f[3]<1?(f[3]*1000).toFixed(0)+'M':f[3].toFixed(2)+'B')+' ('+f[2]+')':'—'}</td><td>${f[4]} (${f[5]})</td><td>${f[7]!=null?f[7]+' %':'—'}</td></tr>`).join('');
+ $('#roT0').innerHTML=kpi('$0.4–2.6B','broad SST forecasts, 2031–2036 [T2, T5–T10, T12]')+kpi('≈$6B','data-centre SSTs by 2030 [T1]')+kpi('>⅓','of IT capacity added in 2030 fed at 400/800 V DC [T1]')+kpi('≈100 GW','new data-centre capacity, 2026–2030 [T11]')})();
+const SEG=[{n:'EV fast-charging hubs',gw:0,sh:0,pr:250},{n:'Battery storage on a DC bus',gw:0,sh:0,pr:200},{n:'Electrolysers',gw:0,sh:0,pr:200},{n:'Solar / other DC',gw:0,sh:0,pr:200}];
+$('#segT').innerHTML=SEG.map((g,i)=>`<tr><td><b>${g.n}</b></td><td><input class="num" type="number" min="0" step="0.5" data-sg="${i}" data-k="gw" value="${g.gw}" aria-label="${g.n} GW per year"></td><td><input class="num" type="number" min="0" max="100" step="1" data-sg="${i}" data-k="sh" value="${g.sh}" aria-label="${g.n} SST share"></td><td><input class="num" type="number" min="0" step="10" data-sg="${i}" data-k="pr" value="${g.pr}" aria-label="${g.n} price per kVA"></td><td data-sv="${i}"></td></tr>`).join('');
+$('#segT').addEventListener('change',e=>{const i=e.target.closest('input[data-sg]');if(i){SEG[+i.dataset.sg][i.dataset.k]=Math.max(0,+i.value||0);updT()}});
+const usdB=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(0)+'M':'$'+Math.round(v).toLocaleString();
+let TT=null;
+const sT=scope($('#scT'),'Yearly market for data-centre DC-output SSTs (bottom-up)',[['TAM: all MV→DC conversion on 400/800 V DC',C3],['SAM: served by SSTs',C2],['SOM: your share',C1]],()=>{if(!TT)return {lo:0,hi:1,s:[]};const m=Math.max(...TT.tam)*1.1/1e9||1;return {lo:0,hi:m,s:[{y:TT.tam.map(v=>v/1e9),c:C3,w:2},{y:TT.sam.map(v=>v/1e9),c:C2,w:2.6},{y:TT.som.map(v=>v/1e9),c:C1,w:2.6}],xr:[2026,2035,''],yu:'$B',fs:'interpolated between years'}},'line');
+function updT(){const g=k=>+$('#t-'+k).value;const gw=g('gw'),gr=g('g')/100,d0=g('d0')/100,d1=g('d1')/100,d2=g('d2')/100,ss=g('ss')/100,rf=g('rf'),pr=g('pr'),pd=g('pd')/100,so=g('so')/100,Y=g('y');
+ $('#t-gw-o').textContent=gw+' GW';$('#t-g-o').textContent=(gr*100).toFixed(0)+' %/yr';['d0','d1','d2','ss','so'].forEach(k=>$('#t-'+k+'-o').textContent=g(k)+' %');$('#t-rf-o').textContent=rf.toFixed(2);$('#t-pr-o').textContent='$'+pr;$('#t-pd-o').textContent=g('pd')+' %/yr';$('#t-y-o').textContent=Y;
+ const yrs=[...Array(10)].map((_,i)=>2026+i),dsh=y=>y<=2030?d0+(d1-d0)*(y-2026)/4:d1+(d2-d1)*(y-2030)/5,ssh=y=>y>=2030?ss:ss*(y-2026)/4,price=y=>pr*Math.pow(1-pd,y-2026),add=y=>gw*Math.pow(1+gr,y-2026);
+ const tam=yrs.map(y=>add(y)*1e6*dsh(y)*rf*price(y)),sam=yrs.map(y=>add(y)*1e6*dsh(y)*ssh(y)*rf*price(y)),som=sam.map(v=>v*so);
+ const N=200,interp=a=>[...Array(N)].map((_,i)=>{const x=i/(N-1)*9,k=Math.min(8,Math.floor(x));return a[k]+(a[k+1]-a[k])*(x-k)});
+ TT={tam:interp(tam),sam:interp(sam),som:interp(som)};sT.draw();
+ const i=Y-2026,segSam=SEG.reduce((a,s)=>a+s.gw*1e6*(s.sh/100)*s.pr,0);
+ $$('#segT td[data-sv]').forEach(td=>{const s=SEG[+td.dataset.sv];td.textContent=usdB(s.gw*1e6*(s.sh/100)*s.pr)});
+ $('#segTs').textContent=segSam>0?`Other segments add ${usdB(segSam)} a year to the SAM at today’s inputs (no growth or price decline applied).`:'';
+ $('#roT').innerHTML=kpi(add(Y).toFixed(1)+' GW','new data-centre capacity, '+Y)+kpi((dsh(Y)*100).toFixed(0)+' %','on 400/800 V DC, '+Y)+kpi(usdB(tam[i]),'TAM, '+Y)+kpi(usdB(sam[i]+segSam),'SAM, '+Y+(segSam>0?' (incl. other segments)':''))+kpi(usdB((sam[i]+segSam)*so),'SOM, '+Y)+kpi(usdB(sam.reduce((a,b)=>a+b,0)),'cumulative data-centre SAM, 2026–2035');
+ const need=6e9/(add(2030)*1e6*dsh(2030)*ssh(2030)*rf);
+ $('#msgT').textContent=`With these inputs the data-centre SST SAM in 2030 is ${usdB(sam[4])}. To reach Dell’Oro’s ≈$6B for 2030 with the same volumes, the average SST price in 2030 would need to be about $${Math.round(need).toLocaleString()}/kVA, against $${Math.round(price(2030))}/kVA in your model. Or the volumes or shares would need to be higher, or their forecast counts more of the power block than the converter alone.`}
+['#t-gw','#t-g','#t-d0','#t-d1','#t-d2','#t-ss','#t-rf','#t-pr','#t-pd','#t-so','#t-y'].forEach(s=>$(s).addEventListener('input',updT));
+const REFT=[
+['Dell’Oro Group, “Data center high-density power market to top $42 billion by 2030 as AI racks move to 800 Vdc; solid-state transformers to approach $6 billion by 2030,” Nov 17, 2026.','https://www.delloro.com/?p=26434'],
+['Global Market Insights, Solid state transformers market 2026–2035 (GMI16337).','https://www.gminsights.com/industry-analysis/solid-state-transformers-market'],
+['Polaris Market Research via PR Newswire, “800 VDC data center power architecture market to reach USD 59.76 billion by 2034,” Oct 27, 2026.','https://www.webull.com/news/15820611994243072'],
+['MarketsandMarkets, HVDC / 800V DC power architecture for data centers market (Nov 2026).','https://www.marketsandmarkets.com/Market-Reports/hvdc-800v-dc-power-architecture-data-centers-market-64276408.html'],
+['Valuates Reports via PR Newswire, solid state transformers market, May 26, 2026.','https://tools.prnewswire.com/en-us/live/20813/release/20260526EN67743'],
+['Stratistics MRC, solid-state transformer market forecasts to 2034.','https://www.marketresearch.com/Stratistics-Market-Research-Consulting-v4058/Solid-State-Transformer-Forecasts-Global-44083380'],
+['MarketsandMarkets, solid-state transformer market, global forecast to 2035.','https://www.marketsandmarkets.com/ResearchInsight/solid-state-transformer-market.asp'],
+['Meticulous Research, solid-state transformers market 2026–2036.','https://www.meticulousresearch.com/product/solid-state-transformers-market-6525'],
+['IMARC Group via Research and Markets, solid state transformer market 2026–2034.','https://www.researchandmarkets.com/reports/5820552/solid-state-transformer-market-size-share'],
+['P&S Intelligence, solid-state transformer market report.','https://www.psmarketresearch.com/market-analysis/solid-state-transformer-market-report'],
+['JLL, 2026 Global Data Center Outlook (≈97–100 GW added to 2030; 14 % CAGR).','https://www.jll.com/en-us/insights/market-outlook/data-centers'],
+['Mordor Intelligence, solid-state transformer market (2026–2031).','https://www.mordorintelligence.com/industry-reports/solid-state-transformer-market'],
+['MarketsandMarkets, distribution transformer market: $21.40B in 2025.','https://www.marketsandmarkets.com/blog/EP/distribution-transformer-market-size-trends-forecast'],
+['Mordor Intelligence, distribution transformer market: $40.18B in 2025.','https://www.mordorintelligence.com/industry-reports/distribution-transformer-market'],
+['OSTI, “Medium voltage solid state transformer for extreme fast charging applications” (13.2 kV, 1 MVA).','https://www.osti.gov/biblio/2561328'],
+['CCJ, “WattEV’s solid-state transformer promises to boost megawatt truck charging.”','https://www.ccjdigital.com/alternative-power/article/15770335/wattev-unveils-solidstate-transformer-for-ev-trucks']];
+$('#refT').innerHTML=REFT.map((r,i)=>`<li style="margin:.5em 0">[T${i+1}] ${r[0]} <a href="${r[1]}" style="color:var(--cob);overflow-wrap:anywhere">${r[1].replace('https://','')}</a></li>`).join('');
+
+/* ---------- numeric entry, reset ---------- */
+function syncNums(){$$('.num').forEach(n=>{if(n._r&&n!==document.activeElement)n.value=n._r.value})}
+$$('.ctrl input[type=range]:not([data-nonum])').forEach(r=>{const w=document.createElement('div');w.className='rng';r.parentNode.insertBefore(w,r);w.appendChild(r);
+ const n=document.createElement('input');n.type='number';n.className='num';n.min=r.min;n.max=r.max;n.step=r.step;n.value=r.value;n._r=r;n.setAttribute('aria-label',(r.labels&&r.labels[0]?r.labels[0].childNodes[0].textContent:'value').trim()+' (number)');w.appendChild(n);
+ n.addEventListener('change',()=>{let v=+n.value;if(n.value===''||isNaN(v)){n.value=r.value;return}v=Math.min(+r.max,Math.max(+r.min,v));r.value=v;n.value=r.value;r.dispatchEvent(new Event('input',{bubbles:true}))})});
+document.addEventListener('input',e=>{if(e.target.type==='range')requestAnimationFrame(syncNums)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;const sec=b.closest('section');
+ sec.querySelectorAll('input[type=range]').forEach(r=>r.value=r.defaultValue);sec.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=c.defaultChecked);
+ if(sec.id==='dab')E.mod='SPS';if(sec.id==='ac-dc-ac')B.dir=1;if(sec.id==='devices')D.k=-1;if(sec.id==='core')K.mat='nano';if(sec.id==='pcs')PP.dir=1;if(sec.id==='tam'){$$('#segT input').forEach(i=>{i.value=i.defaultValue;SEG[+i.dataset.sg][i.dataset.k]=+i.value})}if(sec.id==='econ'){Z.scn='dc';Z.base={ac:'t',dc:'lu'};Z.capex={}}
+ updA();updB();updE();updD();updG();updR();updK();updC();updP();updZ();updT();syncNums()});
+updG();updR();updK();updC();updP();updZ();updT();
 
 updA();updB();fromHash();requestAnimationFrame(frame);
 }
